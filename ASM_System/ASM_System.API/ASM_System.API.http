@@ -1,0 +1,6 @@
+@ASM_System.API_HostAddress = http://localhost:5263
+
+GET {{ASM_System.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
