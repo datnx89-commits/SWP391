@@ -1,0 +1,40 @@
+@model ASM_System.Web.Models.Lecturer.LecturerClassDetailViewModel
+@{
+    Layout = "_LecturerLayout";
+    ViewData["Title"] = Model.HasData ? Model.ClassCode : "Class Detail";
+}
+
+@if (!Model.HasData)
+{
+    <div class="mb-3">
+        <a asp-action="Classes" class="btn btn-outline-secondary btn-sm">Back to Classes</a>
+    </div>
+    <div class="alert alert-danger" role="alert">
+        @(Model.ErrorMessage ?? "Class detail could not be loaded.")
+    </div>
+    return;
+}
+
+<!-- 1. Header & Quick Actions -->
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <span class="ams-role-badge">Lecturer</span>
+        <h1 class="h3 fw-bold mb-1">@Model.ClassCode</h1>
+        <p class="text-muted mb-0">@Model.SubjectName</p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-primary btn-sm" disabled title="Nhóm 4">Groups</button>
+        <button type="button" class="btn btn-primary btn-sm" disabled title="Nhóm 3">Add Assignment</button>
+        <a asp-action="Classes" class="btn btn-outline-secondary btn-sm">Back to Classes</a>
+    </div>
+</div>
+
+<!-- 2. Summary Cards -->
+<partial name="Partials/_ClassDetailSummaryCards" model="Model" />
+
+<!-- 3. Read-only Class Information -->
+<partial name="Partials/_ClassDetailInfoCard" model="Model" />
+
+<!-- 4. Enrolled Students Table -->
+<partial name="Partials/_ClassDetailStudentTable" model="Model" />

@@ -1,0 +1,36 @@
+@model ASM_System.Web.Models.Lecturer.LecturerClassDetailViewModel
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="ams-card h-100">
+            <div class="small fw-semibold text-muted">Students</div>
+            <div class="ams-stat-value">@Model.StudentCount/@Model.MaxStudents</div>
+            <div class="small text-muted">Enrolled / Max capacity</div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="ams-card h-100">
+            <div class="small fw-semibold text-muted">Assignments</div>
+            <div class="ams-stat-value">@Model.AssignmentCount</div>
+            <div class="small text-muted">Published in this class</div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="ams-card h-100">
+            <div class="small fw-semibold text-muted">Groups</div>
+            <div class="ams-stat-value">@Model.GroupCount</div>
+            <div class="small text-muted">Reusable class groups</div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="ams-card h-100">
+            <div class="small fw-semibold text-muted">Status</div>
+            <div class="mt-2">
+                <span class="ams-status-pill @Model.StatusBadgeClass">@Model.Status</span>
+            </div>
+        </div>
+    </div>
+</div>

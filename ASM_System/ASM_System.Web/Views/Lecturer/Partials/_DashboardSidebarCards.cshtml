@@ -1,0 +1,52 @@
+@model ASM_System.Web.Models.Lecturer.LecturerDashboardViewModel
+
+<div class="d-flex flex-column gap-4">
+    <div class="ams-card">
+        <h2 class="h5 fw-bold mb-3">Teaching Load</h2>
+
+        <div class="d-flex justify-content-between small fw-semibold mb-1">
+            <span>Student Seats Used</span>
+            <span>@Model.TotalStudents/@Model.TotalCapacity</span>
+        </div>
+
+        <div class="ams-progress mb-3">
+            <div class="ams-progress-bar" style="width: @Model.UsedCapacityPercent%"></div>
+        </div>
+
+        <div class="row g-2">
+            <div class="col-6">
+                <div class="p-3 rounded bg-light">
+                    <div class="small text-muted">Active</div>
+                    <div class="h5 fw-bold mb-0">@Model.ActiveClasses</div>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="p-3 rounded bg-light">
+                    <div class="small text-muted">Seats Left</div>
+                    <div class="h5 fw-bold mb-0">@Model.AvailableSeats</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="ams-card">
+        <h2 class="h5 fw-bold mb-3">Quick Actions</h2>
+        <div class="d-grid gap-2">
+            <a class="btn btn-light border text-start fw-medium"
+               asp-controller="Lecturer"
+               asp-action="Classes">Manage classes</a>
+
+            <button type="button" class="btn btn-light border text-start fw-medium" disabled>
+                Manage students <span class="badge bg-secondary ms-1">Nhóm 2</span>
+            </button>
+
+            <button type="button" class="btn btn-light border text-start fw-medium" disabled>
+                Manage assignments <span class="badge bg-secondary ms-1">Nhóm 3</span>
+            </button>
+
+            <button type="button" class="btn btn-light border text-start fw-medium" disabled>
+                Manage groups <span class="badge bg-secondary ms-1">Nhóm 4</span>
+            </button>
+        </div>
+    </div>
+</div>

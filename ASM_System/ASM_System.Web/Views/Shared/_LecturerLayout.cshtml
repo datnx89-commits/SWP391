@@ -1,0 +1,71 @@
+@{
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - AMS Lecturer</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/lecturer.css" asp-append-version="true" />
+</head>
+<body class="ams-body">
+    <div class="ams-shell">
+        <aside class="ams-sidebar">
+            <a class="ams-brand" asp-controller="Lecturer" asp-action="Dashboard">
+                <span class="ams-brand-icon">AMS</span>
+                <div>
+                    <div class="fw-semibold lh-sm">Assignment</div>
+                    <div class="small text-secondary lh-sm" style="color:#94a3b8 !important;">Management System</div>
+                </div>
+            </a>
+
+            <div class="ams-nav-section">Overview</div>
+            <a class="ams-nav-link @(currentAction == "Dashboard" ? "active" : "")"
+               asp-controller="Lecturer" asp-action="Dashboard">
+                <span>Dashboard</span>
+            </a>
+
+            <div class="ams-nav-section">Teaching Management</div>
+            <a class="ams-nav-link @(currentAction is "Classes" or "ClassDetail" ? "active" : "")"
+               asp-controller="Lecturer" asp-action="Classes">
+                <span>My Classes</span>
+            </a>
+            <span class="ams-nav-link disabled" title="Nhóm 2 - Coming next">
+                <span>Students</span>
+                <small class="badge bg-secondary">Soon</small>
+            </span>
+            <span class="ams-nav-link disabled" title="Nhóm 3 - Coming next">
+                <span>Assignments</span>
+                <small class="badge bg-secondary">Soon</small>
+            </span>
+            <span class="ams-nav-link disabled" title="Nhóm 4 - Coming next">
+                <span>Groups</span>
+                <small class="badge bg-secondary">Soon</small>
+            </span>
+
+            <div class="ams-nav-section">Monitoring</div>
+            <span class="ams-nav-link disabled">
+                <span>Tasks</span>
+            </span>
+            <span class="ams-nav-link disabled">
+                <span>Time Logs</span>
+            </span>
+            <span class="ams-nav-link disabled">
+                <span>Submissions &amp; Grading</span>
+            </span>
+        </aside>
+
+        <main class="ams-main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
