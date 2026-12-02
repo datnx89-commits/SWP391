@@ -1,0 +1,124 @@
+@model ASM_System.Web.Models.Lecturer.LecturerStudentDetailViewModel
+@{
+    Layout = "_LecturerLayout";
+    ViewData["Title"] = Model.HasData ? Model.FullName : "Student Enrollment Detail";
+}
+
+@if (!Model.HasData)
+{
+    <div class="mb-3">
+        <a asp-action="Students" class="btn btn-outline-secondary btn-sm">Back to List</a>
+    </div>
+    <div class="alert alert-danger" role="alert">
+        @(Model.ErrorMessage ?? "Student enrollment record could not be loaded.")
+    </div>
+    return;
+}
+
+<!-- 1. Header -->
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <span class="ams-role-badge">Lecturer</span>
+        <h1 class="h3 fw-bold mb-1">@Model.FullName</h1>
+        <p class="text-muted mb-0">@Model.Username &bull; @Model.Email</p>
+    </div>
+
+    <a asp-action="Students"
+       asp-route-classId="@Model.ClassId"
+       class="btn btn-outline-secondary btn-sm">Back to List</a>
+</div>
+
+<!-- 2. Alerts -->
+@if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
+{
+    <div class="alert alert-success" role="alert">@Model.SuccessMessage</div>
+}
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+}
+
+<div class="row g-4">
+    <!-- 3. Student Information -->
+    <div class="col-lg-7">
+        <div class="ams-card h-100">
+            <h2 class="h5 fw-bold mb-3">Student &amp; Enrollment Information</h2>
+            <dl class="row mb-0 small">
+                <dt class="col-sm-4 text-muted mb-2">Student ID</dt>
+                <dd class="col-sm-8 mb-2">@Model.StudentId</dd>
+
+                <dt class="col-sm-4 text-muted mb-2">Full Name</dt>
+                <dd class="col-sm-8 mb-2 fw-semibold">@Model.FullName</dd>
+
+                <dt class="col-sm-4 text-muted mb-2">Email</dt>
+                <dd class="col-sm-8 mb-2">@Model.Email</dd>
+
+                <dt class="col-sm-4 text-muted mb-2">Phone</dt>
+                <dd class="col-sm-8 mb-2">@Model.PhoneText</dd>
+
+                <dt class="col-sm-4 text-muted mb-2">Gender</dt>
+                <dd class="col-sm-8 mb-2">@Model.GenderText</dd>
+
+                <dt class="col-sm-4 text-muted mb-2">Date of Birth</dt>
+                <dd class="col-sm-8 mb-2">@Model.DateOfBirthText</dd>
+
+                <dt class="col-sm-4 text-muted mb-2">Address</dt>
+                <dd class="col-sm-8 mb-2">@Model.AddressText</dd>
+
+                <dt class="col-sm-4 text-muted mb-2">Account Status</dt>
+                <dd class="col-sm-8 mb-2">@Model.AccountStatus</dd>
+
+                <dt class="col-sm-4 text-muted mb-2">Current Class</dt>
+                <dd class="col-sm-8 mb-2">@Model.ClassCode (@Model.SubjectName - @Model.SemesterName)</dd>
+
+                <dt class="col-sm-4 text-muted mb-2">Enrollment Status</dt>
+                <dd class="col-sm-8 mb-2">
+                    <span class="ams-status-pill @Model.StatusBadgeClass">@Model.EnrollmentStatus</span>
+                </dd>
+
+                <dt class="col-sm-4 text-muted">Enrolled At</dt>
+                <dd class="col-sm-8">@Model.EnrolledAtText</dd>
+            </dl>
+        </div>
+    </div>
+
+    <!-- 4. Update Enrollment Form -->
+    <div class="col-lg-5">
+        <div class="ams-card h-100">
+            <h2 class="h5 fw-bold mb-3">Update Enrollment</h2>
+            <form method="post" asp-action="StudentDetail">
+                <input type="hidden" name="classId" value="@Model.ClassId" />
+                <input type="hidden" name="studentId" value="@Model.StudentId" />
+
+                <div class="mb-3">
+                    <label for="targetClassId" class="form-label small fw-semibold">Class</label>
+                    <select id="targetClassId" name="targetClassId" class="form-select">
+                        @foreach (var item in Model.Classes)
+                        {
+                            <option value="@item.ClassId"
+                                    selected="@(Model.TargetClassId == item.ClassId)">
+                                @item.ClassCode — @item.SubjectName
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label for="enrollmentStatus" class="form-label small fw-semibold">Enrollment Status</label>
+                    <select id="enrollmentStatus" name="enrollmentStatus" class="form-select">
+                        <option value="ENROLLED" selected="@(Model.EnrollmentStatus == "ENROLLED")">ENROLLED</option>
+                        <option value="COMPLETED" selected="@(Model.EnrollmentStatus == "COMPLETED")">COMPLETED</option>
+                        <option value="DROPPED" selected="@(Model.EnrollmentStatus == "DROPPED")">DROPPED</option>
+                    </select>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <a asp-action="Students"
+                       asp-route-classId="@Model.ClassId"
+                       class="btn btn-outline-secondary">Back to List</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

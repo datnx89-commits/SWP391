@@ -4,12 +4,30 @@ using ASM_System.Application.Interfaces.IServices;
 using ASM_System.Infrastructure.DbContext;
 using ASM_System.Infrastructure.Implement.Repositories;
 using ASM_System.Infrastructure.Implement.Services;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        options.InvalidModelStateResponseFactory = context =>
+        {
+            var errorMessage = string.Join(" ", context.ModelState.Values
+                .SelectMany(v => v.Errors)
+                .Select(e => string.IsNullOrWhiteSpace(e.ErrorMessage) ? "Invalid request parameter." : e.ErrorMessage));
+
+            return new ContentResult
+            {
+                StatusCode = StatusCodes.Status400BadRequest,
+                ContentType = "text/plain; charset=utf-8",
+                Content = string.IsNullOrWhiteSpace(errorMessage) ? "Invalid request." : errorMessage
+            };
+        };
+    });
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -43,13 +61,34 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 // Repositories
 builder.Services.AddScoped<ILecturerClassRepository, LecturerClassRepository>();
+builder.Services.AddScoped<ILecturerStudentRepository, LecturerStudentRepository>();
+builder.Services.AddScoped<ILecturerAssignmentRepository, LecturerAssignmentRepository>();
+builder.Services.AddScoped<ILecturerGroupRepository, LecturerGroupRepository>();
 
 // Services
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<ILecturerDashboardService, LecturerDashboardService>();
 builder.Services.AddScoped<ILecturerClassService, LecturerClassService>();
+builder.Services.AddScoped<ILecturerStudentService, LecturerStudentService>();
+builder.Services.AddScoped<ILecturerAssignmentService, LecturerAssignmentService>();
+builder.Services.AddScoped<ILecturerGroupService, LecturerGroupService>();
 
 var app = builder.Build();
+
+app.UseExceptionHandler(exceptionApp =>
+{
+    exceptionApp.Run(async context =>
+    {
+        var exception = context.Features.Get<IExceptionHandlerFeature>()?.Error;
+        var message = exception?.InnerException?.Message
+            ?? exception?.Message
+            ?? "An unexpected error occurred.";
+
+        context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+        context.Response.ContentType = "text/plain; charset=utf-8";
+        await context.Response.WriteAsync(message);
+    });
+});
 
 if (app.Environment.IsDevelopment())
 {

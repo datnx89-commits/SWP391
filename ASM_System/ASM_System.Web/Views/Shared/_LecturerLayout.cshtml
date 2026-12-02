@@ -33,18 +33,18 @@
                asp-controller="Lecturer" asp-action="Classes">
                 <span>My Classes</span>
             </a>
-            <span class="ams-nav-link disabled" title="Nhóm 2 - Coming next">
+            <a class="ams-nav-link @(currentAction is "Students" or "AddStudents" or "StudentDetail" ? "active" : "")"
+               asp-controller="Lecturer" asp-action="Students">
                 <span>Students</span>
-                <small class="badge bg-secondary">Soon</small>
-            </span>
-            <span class="ams-nav-link disabled" title="Nhóm 3 - Coming next">
+            </a>
+            <a class="ams-nav-link @(currentAction is "Assignments" or "AddAssignment" or "AssignmentDetail" ? "active" : "")"
+               asp-controller="Lecturer" asp-action="Assignments">
                 <span>Assignments</span>
-                <small class="badge bg-secondary">Soon</small>
-            </span>
-            <span class="ams-nav-link disabled" title="Nhóm 4 - Coming next">
+            </a>
+            <a class="ams-nav-link @(currentAction is "Groups" or "AddGroup" or "GroupDetail" ? "active" : "")"
+               asp-controller="Lecturer" asp-action="Groups">
                 <span>Groups</span>
-                <small class="badge bg-secondary">Soon</small>
-            </span>
+            </a>
 
             <div class="ams-nav-section">Monitoring</div>
             <span class="ams-nav-link disabled">

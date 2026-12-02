@@ -42,8 +42,14 @@
                                    asp-controller="Lecturer"
                                    asp-action="ClassDetail"
                                    asp-route-id="@item.ClassId">Detail</a>
-                                <button type="button" class="btn btn-outline-secondary" disabled title="Nhóm 2">Students</button>
-                                <button type="button" class="btn btn-outline-secondary" disabled title="Nhóm 4">Groups</button>
+                                <a class="btn btn-outline-secondary"
+                                   asp-controller="Lecturer"
+                                   asp-action="Students"
+                                   asp-route-classId="@item.ClassId">Students</a>
+                                <a class="btn btn-outline-secondary"
+                                   asp-controller="Lecturer"
+                                   asp-action="Groups"
+                                   asp-route-classId="@item.ClassId">Groups</a>
                             </div>
                         </td>
                     </tr>

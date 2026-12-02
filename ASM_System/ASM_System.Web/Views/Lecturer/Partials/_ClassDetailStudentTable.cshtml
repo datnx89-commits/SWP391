@@ -3,7 +3,10 @@
 <div class="ams-card">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h2 class="h5 fw-bold mb-0">Student Records</h2>
-        <button type="button" class="btn btn-primary btn-sm" disabled title="Nhóm 2">Add Students</button>
+        <a asp-controller="Lecturer"
+           asp-action="AddStudents"
+           asp-route-classId="@Model.ClassId"
+           class="btn btn-primary btn-sm">Add Students</a>
     </div>
 
     <div class="table-responsive">

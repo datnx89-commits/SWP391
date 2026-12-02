@@ -1,0 +1,70 @@
+@model ASM_System.Web.Models.Lecturer.LecturerGroupListViewModel
+
+<div class="table-responsive">
+    <table class="table align-middle mb-0">
+        <thead class="table-light">
+            <tr>
+                <th>GROUP</th>
+                <th>CLASS</th>
+                <th>LINKED ASSIGNMENTS</th>
+                <th>MEMBERS</th>
+                <th>STATUS</th>
+                <th class="text-end">ACTIONS</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Items.Count == 0)
+            {
+                <tr>
+                    <td colspan="6" class="text-center py-4 text-muted">No groups found.</td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-bold">@item.GroupName</div>
+                            <div class="small text-muted">Created @item.CreatedAtText</div>
+                        </td>
+                        <td>
+                            <div class="fw-semibold">@item.ClassCode</div>
+                            <div class="small text-muted">@item.SubjectName</div>
+                        </td>
+                        <td class="small">
+                            @if (item.LinkedAssignments.Count == 0)
+                            {
+                                <span class="text-muted">Not linked</span>
+                            }
+                            else
+                            {
+                                @foreach (var a in item.LinkedAssignments)
+                                {
+                                    <div>@a.TemplateTitle <span class="text-muted">(@a.Status)</span></div>
+                                }
+                            }
+                        </td>
+                        <td>@item.MemberCount</td>
+                        <td>
+                            @if (item.IsMemberEditable)
+                            {
+                                <span class="ams-status-pill ams-status-active">Editable</span>
+                            }
+                            else
+                            {
+                                <span class="ams-status-pill ams-status-completed">Locked</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <a class="btn btn-outline-primary btn-sm"
+                               asp-controller="Lecturer"
+                               asp-action="GroupDetail"
+                               asp-route-id="@item.GroupId">Detail</a>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

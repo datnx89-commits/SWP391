@@ -17,10 +17,25 @@ public class LecturerDashboardService(ILecturerClassRepository lecturerClassRepo
         long? semesterId,
         CancellationToken cancellationToken = default)
     {
-        // 1. Validate optional semester filter
-        if (!await IsValidSemesterFilterAsync(semesterId, cancellationToken))
+        if (lecturerId <= 0)
         {
-            return InvalidSemesterResponse();
+            return ApiResponse<LecturerDashboardDto>.Fail(
+                400,
+                "MSG-LECT-DASH-03",
+                "LecturerId must be greater than 0.");
+        }
+
+        // 1. Validate optional semester filter
+        var semesterError = await LecturerInputValidator.ValidateSemesterAsync(
+            lecturerClassRepository,
+            semesterId,
+            cancellationToken);
+        if (semesterError is not null)
+        {
+            return ApiResponse<LecturerDashboardDto>.Fail(
+                400,
+                "MSG-LECT-DASH-02",
+                semesterError);
         }
 
         // 2. Load lecturer info, classes, and active semesters
@@ -38,42 +53,6 @@ public class LecturerDashboardService(ILecturerClassRepository lecturerClassRepo
             dto,
             "MSG-LECT-DASH-01",
             "Dashboard data retrieved successfully.");
-    }
-
-    private async Task<bool> IsValidSemesterFilterAsync(
-        long? semesterId,
-        CancellationToken cancellationToken)
-    {
-        if (!semesterId.HasValue)
-        {
-            return true;
-        }
-
-        if (semesterId.Value <= 0)
-        {
-            return false;
-        }
-
-        return await lecturerClassRepository.IsValidSemesterAsync(semesterId.Value, cancellationToken);
-    }
-
-    private static ApiResponse<LecturerDashboardDto> InvalidSemesterResponse()
-    {
-        var errors = new List<ApiErrorItem>
-        {
-            new()
-            {
-                Field = "semesterId",
-                MessageCode = "MSG-LECT-DASH-02",
-                Message = "Invalid semester filter."
-            }
-        };
-
-        return ApiResponse<LecturerDashboardDto>.Fail(
-            400,
-            "MSG-LECT-DASH-02",
-            "Invalid semester filter.",
-            errors);
     }
 
     private static LecturerDashboardDto BuildDashboardDto(

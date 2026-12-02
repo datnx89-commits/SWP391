@@ -22,9 +22,7 @@ public class LecturerDashboardController(
         var auth = currentUserService.AuthorizeRoles(LecturerRoles);
         if (!auth.IsAuthorized)
         {
-            return StatusCode(
-                auth.StatusCode,
-                ApiResponse<LecturerDashboardDto>.Fail(auth.StatusCode, auth.MessageCode, auth.Message));
+            return StatusCode(auth.StatusCode, auth.Message);
         }
 
         var response = await lecturerDashboardService.GetDashboardAsync(
@@ -32,6 +30,8 @@ public class LecturerDashboardController(
             semesterId,
             cancellationToken);
 
-        return StatusCode(response.StatusCode, response);
+        return response.Success
+            ? StatusCode(response.StatusCode, response)
+            : StatusCode(response.StatusCode, response.Message);
     }
 }

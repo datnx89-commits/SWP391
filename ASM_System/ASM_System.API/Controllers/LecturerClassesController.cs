@@ -23,23 +23,20 @@ public class LecturerClassesController(
         var auth = currentUserService.AuthorizeRoles(LecturerRoles);
         if (!auth.IsAuthorized)
         {
-            return StatusCode(
-                auth.StatusCode,
-                ApiResponse<PagedResult<LecturerClassListItemDto>>.Fail(
-                    auth.StatusCode,
-                    auth.MessageCode,
-                    auth.Message));
+            return StatusCode(auth.StatusCode, auth.Message);
         }
 
         var response = await lecturerClassService.GetClassesAsync(
             auth.UserId,
-            filter,
+            filter ?? new LecturerClassFilterDto(),
             cancellationToken);
 
-        return StatusCode(response.StatusCode, response);
+        return response.Success
+            ? StatusCode(response.StatusCode, response)
+            : StatusCode(response.StatusCode, response.Message);
     }
 
-    [HttpGet("{classId:long}")]
+    [HttpGet("{classId}")]
     public async Task<ActionResult<ApiResponse<LecturerClassDetailDto>>> GetClassDetail(
         [FromRoute] long classId,
         CancellationToken cancellationToken)
@@ -47,12 +44,7 @@ public class LecturerClassesController(
         var auth = currentUserService.AuthorizeRoles(LecturerRoles);
         if (!auth.IsAuthorized)
         {
-            return StatusCode(
-                auth.StatusCode,
-                ApiResponse<LecturerClassDetailDto>.Fail(
-                    auth.StatusCode,
-                    auth.MessageCode,
-                    auth.Message));
+            return StatusCode(auth.StatusCode, auth.Message);
         }
 
         var response = await lecturerClassService.GetClassDetailAsync(
@@ -60,7 +52,9 @@ public class LecturerClassesController(
             classId,
             cancellationToken);
 
-        return StatusCode(response.StatusCode, response);
+        return response.Success
+            ? StatusCode(response.StatusCode, response)
+            : StatusCode(response.StatusCode, response.Message);
     }
 
     [HttpGet("semesters")]
@@ -70,15 +64,13 @@ public class LecturerClassesController(
         var auth = currentUserService.AuthorizeRoles(LecturerRoles);
         if (!auth.IsAuthorized)
         {
-            return StatusCode(
-                auth.StatusCode,
-                ApiResponse<List<SemesterOptionDto>>.Fail(
-                    auth.StatusCode,
-                    auth.MessageCode,
-                    auth.Message));
+            return StatusCode(auth.StatusCode, auth.Message);
         }
 
         var response = await lecturerClassService.GetActiveSemestersAsync(cancellationToken);
-        return StatusCode(response.StatusCode, response);
+
+        return response.Success
+            ? StatusCode(response.StatusCode, response)
+            : StatusCode(response.StatusCode, response.Message);
     }
 }

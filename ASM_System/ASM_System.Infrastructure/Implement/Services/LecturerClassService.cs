@@ -23,6 +23,24 @@ public class LecturerClassService(ILecturerClassRepository lecturerClassReposito
         LecturerClassFilterDto filter,
         CancellationToken cancellationToken = default)
     {
+        if (lecturerId <= 0)
+        {
+            return ApiResponse<PagedResult<LecturerClassListItemDto>>.Fail(
+                400,
+                "MSG-LECT-CLASS-03",
+                "LecturerId must be greater than 0.");
+        }
+
+        if (filter is null)
+        {
+            return ApiResponse<PagedResult<LecturerClassListItemDto>>.Fail(
+                400,
+                "MSG-LECT-CLASS-03",
+                "Filter parameters are required.");
+        }
+
+        NormalizeFilter(filter);
+
         // 1. Validate filter & pagination parameters
         var validationErrors = await ValidateClassFilterAsync(filter, cancellationToken);
         if (validationErrors.Count > 0)
@@ -30,8 +48,7 @@ public class LecturerClassService(ILecturerClassRepository lecturerClassReposito
             return ApiResponse<PagedResult<LecturerClassListItemDto>>.Fail(
                 400,
                 "MSG-LECT-CLASS-03",
-                "Invalid filter or pagination parameters.",
-                validationErrors);
+                string.Join(" ", validationErrors));
         }
 
         // 2. Query paged classes from repository
@@ -59,10 +76,21 @@ public class LecturerClassService(ILecturerClassRepository lecturerClassReposito
         long classId,
         CancellationToken cancellationToken = default)
     {
-        // 1. Load class by ID
+        if (lecturerId <= 0)
+        {
+            return ApiResponse<LecturerClassDetailDto>.Fail(
+                400,
+                "MSG-LECT-CLASS-03",
+                "LecturerId must be greater than 0.");
+        }
+
+        // 1. Validate and load class by ID
         if (classId <= 0)
         {
-            return ClassNotFoundResponse();
+            return ApiResponse<LecturerClassDetailDto>.Fail(
+                400,
+                "MSG-LECT-CLASS-03",
+                "ClassId must be greater than 0.");
         }
 
         var entity = await lecturerClassRepository.GetClassDetailByIdAsync(classId, cancellationToken);
@@ -101,50 +129,55 @@ public class LecturerClassService(ILecturerClassRepository lecturerClassReposito
             "Semesters retrieved successfully.");
     }
 
-    private async Task<List<ApiErrorItem>> ValidateClassFilterAsync(
+    private static void NormalizeFilter(LecturerClassFilterDto filter)
+    {
+        filter.Keyword = string.IsNullOrWhiteSpace(filter.Keyword)
+            ? null
+            : filter.Keyword.Trim();
+
+        filter.Status = string.IsNullOrWhiteSpace(filter.Status)
+            ? null
+            : filter.Status.Trim().ToUpperInvariant();
+    }
+
+    private async Task<List<string>> ValidateClassFilterAsync(
         LecturerClassFilterDto filter,
         CancellationToken cancellationToken)
     {
-        var errors = new List<ApiErrorItem>();
+        var errors = new List<string>();
 
-        if (filter.Page < 1)
+        if (!string.IsNullOrEmpty(filter.Keyword)
+            && filter.Keyword.Length > LecturerInputValidator.MaxKeywordLength)
         {
-            errors.Add(CreateFilterError("page", "Page must be greater than or equal to 1."));
+            errors.Add($"Keyword must not exceed {LecturerInputValidator.MaxKeywordLength} characters.");
         }
 
-        if (filter.PageSize is < 1 or > 50)
+        if (filter.Page is < 1 or > LecturerInputValidator.MaxPageNumber)
         {
-            errors.Add(CreateFilterError("pageSize", "PageSize must be between 1 and 50."));
+            errors.Add($"Page must be between 1 and {LecturerInputValidator.MaxPageNumber}.");
         }
 
-        if (!string.IsNullOrWhiteSpace(filter.Status)
-            && !AllowedClassStatuses.Contains(filter.Status.Trim()))
+        if (filter.PageSize is < 1 or > LecturerInputValidator.MaxPageSize)
         {
-            errors.Add(CreateFilterError("status", "Status must be ACTIVE, COMPLETED, or CANCELLED."));
+            errors.Add($"PageSize must be between 1 and {LecturerInputValidator.MaxPageSize}.");
         }
 
-        if (filter.SemesterId.HasValue)
+        if (!string.IsNullOrEmpty(filter.Status)
+            && !AllowedClassStatuses.Contains(filter.Status))
         {
-            var isValidSemester = filter.SemesterId.Value > 0
-                && await lecturerClassRepository.IsValidSemesterAsync(filter.SemesterId.Value, cancellationToken);
+            errors.Add("Status must be ACTIVE, COMPLETED, or CANCELLED.");
+        }
 
-            if (!isValidSemester)
-            {
-                errors.Add(CreateFilterError("semesterId", "Selected semester does not exist or is inactive."));
-            }
+        var semesterError = await LecturerInputValidator.ValidateSemesterAsync(
+            lecturerClassRepository,
+            filter.SemesterId,
+            cancellationToken);
+        if (semesterError is not null)
+        {
+            errors.Add(semesterError);
         }
 
         return errors;
-    }
-
-    private static ApiErrorItem CreateFilterError(string field, string message)
-    {
-        return new ApiErrorItem
-        {
-            Field = field,
-            MessageCode = "MSG-LECT-CLASS-03",
-            Message = message
-        };
     }
 
     private static ApiResponse<LecturerClassDetailDto> ClassNotFoundResponse()

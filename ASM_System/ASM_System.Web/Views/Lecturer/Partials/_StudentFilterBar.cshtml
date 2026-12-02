@@ -1,0 +1,45 @@
+@model ASM_System.Web.Models.Lecturer.LecturerStudentListViewModel
+
+<div class="ams-card mb-4">
+    <form method="get" asp-action="Students" class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label for="classId" class="form-label small fw-semibold">Class</label>
+            <select id="classId" name="classId" class="form-select">
+                <option value="">All Classes</option>
+                @foreach (var item in Model.Classes)
+                {
+                    <option value="@item.ClassId"
+                            selected="@(Model.Filter.ClassId == item.ClassId)">
+                        @item.ClassCode — @item.SubjectName
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label for="keyword" class="form-label small fw-semibold">Search</label>
+            <input id="keyword"
+                   name="keyword"
+                   type="text"
+                   maxlength="100"
+                   class="form-control"
+                   value="@Model.Filter.Keyword"
+                   placeholder="Name, username, or email" />
+        </div>
+
+        <div class="col-md-2">
+            <label for="enrollmentStatus" class="form-label small fw-semibold">Status</label>
+            <select id="enrollmentStatus" name="enrollmentStatus" class="form-select">
+                <option value="">All</option>
+                <option value="ENROLLED" selected="@(string.Equals(Model.Filter.EnrollmentStatus, "ENROLLED", StringComparison.OrdinalIgnoreCase))">ENROLLED</option>
+                <option value="COMPLETED" selected="@(string.Equals(Model.Filter.EnrollmentStatus, "COMPLETED", StringComparison.OrdinalIgnoreCase))">COMPLETED</option>
+                <option value="DROPPED" selected="@(string.Equals(Model.Filter.EnrollmentStatus, "DROPPED", StringComparison.OrdinalIgnoreCase))">DROPPED</option>
+            </select>
+        </div>
+
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1">Filter</button>
+            <a asp-action="Students" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+</div>

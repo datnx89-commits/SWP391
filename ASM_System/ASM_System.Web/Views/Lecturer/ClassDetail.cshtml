@@ -24,8 +24,8 @@
     </div>
 
     <div class="d-flex flex-wrap gap-2">
-        <button type="button" class="btn btn-outline-primary btn-sm" disabled title="Nhóm 4">Groups</button>
-        <button type="button" class="btn btn-primary btn-sm" disabled title="Nhóm 3">Add Assignment</button>
+        <a asp-action="Groups" asp-route-classId="@Model.ClassId" class="btn btn-outline-primary btn-sm">Groups</a>
+        <a asp-action="AddAssignment" asp-route-classId="@Model.ClassId" class="btn btn-primary btn-sm">Add Assignment</a>
         <a asp-action="Classes" class="btn btn-outline-secondary btn-sm">Back to Classes</a>
     </div>
 </div>
