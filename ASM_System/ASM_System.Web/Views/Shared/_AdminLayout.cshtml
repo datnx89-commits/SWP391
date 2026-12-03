@@ -37,9 +37,10 @@
             <span class="ams-nav-link @(isClassesActive ? "active" : "disabled")">
                 <span>Classes</span>
             </span>
-            <span class="ams-nav-link @(isTemplatesActive ? "active" : "disabled")">
+            <a class="ams-nav-link @(isTemplatesActive ? "active" : "")"
+               asp-controller="Admin" asp-action="AssignmentTemplates">
                 <span>Assignment templates</span>
-            </span>
+            </a>
             <a class="ams-nav-link @(isSettingsActive ? "active" : "")"
                asp-controller="Admin" asp-action="Settings">
                 <span>Settings</span>

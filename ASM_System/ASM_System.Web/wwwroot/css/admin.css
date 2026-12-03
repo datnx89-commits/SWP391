@@ -238,6 +238,36 @@ body.ams-body {
     color: #991b1b;
 }
 
+.ams-subject-pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background-color: #0dcaf0;
+    color: #082f49;
+}
+
+.ams-type-pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+.ams-type-group {
+    background-color: #2563eb;
+    color: #ffffff;
+}
+
+.ams-type-individual {
+    background-color: #64748b;
+    color: #ffffff;
+}
+
 .ams-readonly-input {
     background-color: #e2e8f0 !important;
     color: #334155;

@@ -1,0 +1,48 @@
+@model ASM_System.Web.Models.Admin.AdminTemplateListViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Assignment Templates";
+}
+
+<div class="ams-page-header">
+    <div>
+        <span class="ams-role-badge">Administrator</span>
+        <h1 class="ams-page-title">Assignment Templates</h1>
+        <p class="ams-page-subtitle">Configure standard assignment templates, submission types, and grade weights by subject.</p>
+    </div>
+    <a asp-controller="Admin" asp-action="CreateAssignmentTemplate" class="btn ams-btn-primary">
+        + Add Template
+    </a>
+</div>
+
+<partial name="Partials/_AdminAlertBanner" model="(Model.SuccessMessage, Model.ErrorMessage, Model.InfoMessage)" />
+<partial name="Partials/_TemplateFilterBar" model="Model" />
+<partial name="Partials/_TemplateTable" model="Model" />
+
+@section Scripts {
+    <script>
+        (function () {
+            const modalEl = document.getElementById('deleteTemplateModal');
+            if (!modalEl) return;
+
+            modalEl.addEventListener('show.bs.modal', function (event) {
+                const btn = event.relatedTarget;
+                if (!btn) return;
+
+                const id = btn.getAttribute('data-template-id') || '';
+                const title = btn.getAttribute('data-template-title') || '';
+                const usageCount = parseInt(btn.getAttribute('data-usage-count') || '0', 10);
+
+                document.getElementById('deleteTemplateIdInput').value = id;
+                document.getElementById('deleteTemplateTitle').textContent = title;
+
+                const warning = document.getElementById('deleteTemplateUsageWarning');
+                if (usageCount > 0) {
+                    warning.classList.remove('d-none');
+                } else {
+                    warning.classList.add('d-none');
+                }
+            });
+        })();
+    </script>
+}

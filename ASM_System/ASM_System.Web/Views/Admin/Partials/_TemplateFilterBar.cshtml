@@ -1,0 +1,34 @@
+@model ASM_System.Web.Models.Admin.AdminTemplateListViewModel
+
+<div class="ams-card mb-3">
+    <form method="get" asp-controller="Admin" asp-action="AssignmentTemplates" class="row g-3 align-items-center">
+        <div class="col-md-5">
+            <input id="templateKeywordInput"
+                   name="keyword"
+                   type="text"
+                   class="form-control"
+                   value="@Model.Keyword"
+                   placeholder="Search by subject code, title, description..." />
+        </div>
+
+        <div class="col-md-5">
+            <select id="templateSubjectFilter" name="subjectId" class="form-select">
+                <option value="">-- All Subjects --</option>
+                @foreach (var subject in Model.Subjects)
+                {
+                    <option value="@subject.SettingId" selected="@(Model.SubjectId == subject.SettingId)">
+                        @subject.SettingValue@(subject.IsActive ? "" : " (Inactive)")
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-secondary flex-grow-1">Filter</button>
+            @if (Model.SubjectId.HasValue || !string.IsNullOrWhiteSpace(Model.Keyword))
+            {
+                <a asp-controller="Admin" asp-action="AssignmentTemplates" class="btn btn-outline-secondary">Reset</a>
+            }
+        </div>
+    </form>
+</div>

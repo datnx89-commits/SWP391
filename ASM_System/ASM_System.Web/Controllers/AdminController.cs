@@ -1,3 +1,4 @@
+using ASM_System.Application.DTOs.Admin.AssignmentTemplates;
 using ASM_System.Application.DTOs.Admin.Settings;
 using ASM_System.Web.Models.Admin;
 using ASM_System.Web.Services.Interfaces;
@@ -114,6 +115,116 @@ public class AdminController(IAdminPageService adminPageService) : Controller
         {
             type,
             status,
+            keyword,
+            page,
+            pageSize
+        });
+    }
+
+    // =========================================================================
+    // ASSIGNMENT TEMPLATES (UC-22..25)
+    // =========================================================================
+
+    [HttpGet]
+    public async Task<IActionResult> AssignmentTemplates(
+        [FromQuery] AdminTemplateFilterDto filter,
+        CancellationToken cancellationToken)
+    {
+        var successMessage = TempData["AdminSuccess"] as string;
+        var errorMessage = TempData["AdminError"] as string;
+
+        var model = await adminPageService.BuildTemplateListViewModelAsync(
+            filter,
+            successMessage,
+            errorMessage,
+            cancellationToken);
+
+        return View(model);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> CreateAssignmentTemplate(CancellationToken cancellationToken)
+    {
+        var model = await adminPageService.BuildCreateTemplateViewModelAsync(null, cancellationToken);
+        return View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateAssignmentTemplate(
+        AdminTemplateFormViewModel form,
+        CancellationToken cancellationToken)
+    {
+        var response = await adminPageService.CreateAssignmentTemplateAsync(form, cancellationToken);
+        if (!response.Success)
+        {
+            form.ErrorMessage = response.Message;
+            form.ValidationErrors = response.Errors;
+            var hydrated = await adminPageService.BuildCreateTemplateViewModelAsync(form, cancellationToken);
+            return View(hydrated);
+        }
+
+        TempData["AdminSuccess"] = response.Message;
+        return RedirectToAction(nameof(AssignmentTemplates));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> EditAssignmentTemplate(long id, CancellationToken cancellationToken)
+    {
+        var (model, errorMessage) = await adminPageService.BuildEditTemplateViewModelAsync(id, null, cancellationToken);
+        if (model is null)
+        {
+            TempData["AdminError"] = errorMessage ?? "Assignment template was not found.";
+            return RedirectToAction(nameof(AssignmentTemplates));
+        }
+
+        return View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> EditAssignmentTemplate(
+        long id,
+        AdminTemplateFormViewModel form,
+        CancellationToken cancellationToken)
+    {
+        form.TemplateId = id;
+        var response = await adminPageService.UpdateAssignmentTemplateAsync(id, form, cancellationToken);
+        if (!response.Success)
+        {
+            form.ErrorMessage = response.Message;
+            form.ValidationErrors = response.Errors;
+            var (hydrated, _) = await adminPageService.BuildEditTemplateViewModelAsync(id, form, cancellationToken);
+            return View(hydrated ?? form);
+        }
+
+        TempData["AdminSuccess"] = response.Message;
+        return RedirectToAction(nameof(AssignmentTemplates));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteAssignmentTemplate(
+        long id,
+        long? subjectId,
+        string? keyword,
+        int page = 1,
+        int pageSize = 8,
+        CancellationToken cancellationToken = default)
+    {
+        var response = await adminPageService.DeleteAssignmentTemplateAsync(id, cancellationToken);
+        if (response.Success)
+        {
+            TempData["AdminSuccess"] = response.Message;
+        }
+        else
+        {
+            TempData["AdminError"] = response.Message;
+        }
+
+        return RedirectToAction(nameof(AssignmentTemplates), new
+        {
+            subjectId,
             keyword,
             page,
             pageSize

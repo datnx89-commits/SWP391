@@ -30,6 +30,8 @@ builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 // Admin Module Repositories & Services (AnLN)
 builder.Services.AddScoped<IAdminSettingRepository, AdminSettingRepository>();
 builder.Services.AddScoped<IAdminSettingService, AdminSettingService>();
+builder.Services.AddScoped<IAdminAssignmentTemplateRepository, AdminAssignmentTemplateRepository>();
+builder.Services.AddScoped<IAdminAssignmentTemplateService, AdminAssignmentTemplateService>();
 
 var app = builder.Build();
 

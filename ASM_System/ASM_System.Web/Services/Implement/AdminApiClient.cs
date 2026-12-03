@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using System.Text.Json;
+using ASM_System.Application.DTOs.Admin.AssignmentTemplates;
 using ASM_System.Application.DTOs.Admin.Settings;
 using ASM_System.Application.DTOs.Common;
 using ASM_System.Web.Services.Interfaces;
@@ -80,6 +81,81 @@ public class AdminApiClient(HttpClient httpClient) : IAdminApiClient
     {
         return await SendAsync<AdminSettingDetailDto>(
             () => httpClient.PatchAsJsonAsync($"api/v1/admin/settings/{settingId}/status", request, cancellationToken),
+            cancellationToken);
+    }
+
+    public async Task<ApiResponse<PagedResult<AdminTemplateListItemDto>>> GetAssignmentTemplatesAsync(
+        AdminTemplateFilterDto filter,
+        CancellationToken cancellationToken = default)
+    {
+        var query = new Dictionary<string, string?>
+        {
+            ["page"] = (filter.Page < 1 ? 1 : filter.Page).ToString(),
+            ["pageSize"] = (filter.PageSize < 1 ? 8 : filter.PageSize).ToString()
+        };
+
+        if (filter.SubjectId.HasValue && filter.SubjectId.Value > 0)
+        {
+            query["subjectId"] = filter.SubjectId.Value.ToString();
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.Keyword))
+        {
+            query["keyword"] = filter.Keyword.Trim();
+        }
+
+        var url = QueryHelpers.AddQueryString("api/v1/admin/assignment-templates", query);
+        return await SendAsync<PagedResult<AdminTemplateListItemDto>>(
+            () => httpClient.GetAsync(url, cancellationToken),
+            cancellationToken);
+    }
+
+    public async Task<ApiResponse<AdminTemplateFormOptionsDto>> GetAssignmentTemplateOptionsAsync(
+        bool includeInactiveSubjects = false,
+        CancellationToken cancellationToken = default)
+    {
+        var url = includeInactiveSubjects
+            ? "api/v1/admin/assignment-templates/options?includeInactiveSubjects=true"
+            : "api/v1/admin/assignment-templates/options";
+        return await SendAsync<AdminTemplateFormOptionsDto>(
+            () => httpClient.GetAsync(url, cancellationToken),
+            cancellationToken);
+    }
+
+    public async Task<ApiResponse<AdminTemplateDetailDto>> GetAssignmentTemplateDetailAsync(
+        long templateId,
+        CancellationToken cancellationToken = default)
+    {
+        return await SendAsync<AdminTemplateDetailDto>(
+            () => httpClient.GetAsync($"api/v1/admin/assignment-templates/{templateId}", cancellationToken),
+            cancellationToken);
+    }
+
+    public async Task<ApiResponse<AdminTemplateDetailDto>> CreateAssignmentTemplateAsync(
+        CreateAssignmentTemplateRequestDto request,
+        CancellationToken cancellationToken = default)
+    {
+        return await SendAsync<AdminTemplateDetailDto>(
+            () => httpClient.PostAsJsonAsync("api/v1/admin/assignment-templates", request, cancellationToken),
+            cancellationToken);
+    }
+
+    public async Task<ApiResponse<AdminTemplateDetailDto>> UpdateAssignmentTemplateAsync(
+        long templateId,
+        UpdateAssignmentTemplateRequestDto request,
+        CancellationToken cancellationToken = default)
+    {
+        return await SendAsync<AdminTemplateDetailDto>(
+            () => httpClient.PutAsJsonAsync($"api/v1/admin/assignment-templates/{templateId}", request, cancellationToken),
+            cancellationToken);
+    }
+
+    public async Task<ApiResponse<object?>> DeleteAssignmentTemplateAsync(
+        long templateId,
+        CancellationToken cancellationToken = default)
+    {
+        return await SendAsync<object?>(
+            () => httpClient.DeleteAsync($"api/v1/admin/assignment-templates/{templateId}", cancellationToken),
             cancellationToken);
     }
 

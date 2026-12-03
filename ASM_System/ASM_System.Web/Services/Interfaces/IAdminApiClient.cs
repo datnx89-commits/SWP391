@@ -1,3 +1,4 @@
+using ASM_System.Application.DTOs.Admin.AssignmentTemplates;
 using ASM_System.Application.DTOs.Admin.Settings;
 using ASM_System.Application.DTOs.Common;
 
@@ -5,6 +6,7 @@ namespace ASM_System.Web.Services.Interfaces;
 
 public interface IAdminApiClient
 {
+    // Settings (UC-18..21)
     Task<ApiResponse<PagedResult<AdminSettingListItemDto>>> GetSettingsAsync(
         AdminSettingFilterDto filter,
         CancellationToken cancellationToken = default);
@@ -25,5 +27,31 @@ public interface IAdminApiClient
     Task<ApiResponse<AdminSettingDetailDto>> ChangeSettingStatusAsync(
         long settingId,
         UpdateSettingStatusRequestDto request,
+        CancellationToken cancellationToken = default);
+
+    // Assignment Templates (UC-22..25)
+    Task<ApiResponse<PagedResult<AdminTemplateListItemDto>>> GetAssignmentTemplatesAsync(
+        AdminTemplateFilterDto filter,
+        CancellationToken cancellationToken = default);
+
+    Task<ApiResponse<AdminTemplateFormOptionsDto>> GetAssignmentTemplateOptionsAsync(
+        bool includeInactiveSubjects = false,
+        CancellationToken cancellationToken = default);
+
+    Task<ApiResponse<AdminTemplateDetailDto>> GetAssignmentTemplateDetailAsync(
+        long templateId,
+        CancellationToken cancellationToken = default);
+
+    Task<ApiResponse<AdminTemplateDetailDto>> CreateAssignmentTemplateAsync(
+        CreateAssignmentTemplateRequestDto request,
+        CancellationToken cancellationToken = default);
+
+    Task<ApiResponse<AdminTemplateDetailDto>> UpdateAssignmentTemplateAsync(
+        long templateId,
+        UpdateAssignmentTemplateRequestDto request,
+        CancellationToken cancellationToken = default);
+
+    Task<ApiResponse<object?>> DeleteAssignmentTemplateAsync(
+        long templateId,
         CancellationToken cancellationToken = default);
 }

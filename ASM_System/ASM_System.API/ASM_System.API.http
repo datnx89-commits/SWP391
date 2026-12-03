@@ -41,3 +41,43 @@ Content-Type: application/json
 {
   "isActive": false
 }
+
+### 7. Admin Assignment Template List (UC-22)
+GET {{ASM_System.API_HostAddress}}/api/v1/admin/assignment-templates?page=1&pageSize=8
+Accept: application/json
+
+### 8. Admin Assignment Template Form Options
+GET {{ASM_System.API_HostAddress}}/api/v1/admin/assignment-templates/options
+Accept: application/json
+
+### 9. Admin Assignment Template Detail (UC-24)
+GET {{ASM_System.API_HostAddress}}/api/v1/admin/assignment-templates/1
+Accept: application/json
+
+### 10. Create Assignment Template (UC-23)
+POST {{ASM_System.API_HostAddress}}/api/v1/admin/assignment-templates
+Content-Type: application/json
+
+{
+  "subjectId": 5,
+  "title": "Iteration 1 - SRS & DB Design",
+  "description": "Prepare SRS, ERD, and initial database schema.",
+  "weight": 20.00,
+  "submissionType": "GROUP"
+}
+
+### 11. Update Assignment Template (UC-24)
+PUT {{ASM_System.API_HostAddress}}/api/v1/admin/assignment-templates/1
+Content-Type: application/json
+
+{
+  "subjectId": 5,
+  "title": "Assignment 1 - Updated",
+  "description": "Updated instructions.",
+  "weight": 30.00,
+  "submissionType": "INDIVIDUAL"
+}
+
+### 12. Delete Assignment Template (UC-25)
+DELETE {{ASM_System.API_HostAddress}}/api/v1/admin/assignment-templates/1
+Accept: application/json
