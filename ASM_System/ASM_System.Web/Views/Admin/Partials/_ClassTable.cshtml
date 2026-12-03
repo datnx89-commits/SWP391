@@ -1,0 +1,65 @@
+@model ASM_System.Web.Models.Admin.AdminClassListViewModel
+
+<div class="ams-table-card">
+    <div class="table-responsive">
+        <table class="table table-hover ams-table">
+            <thead>
+                <tr>
+                    <th style="width: 150px;">CLASS CODE</th>
+                    <th>SUBJECT</th>
+                    <th style="width: 150px;">SEMESTER</th>
+                    <th style="width: 200px;">LECTURER</th>
+                    <th style="width: 120px;">CAPACITY</th>
+                    <th style="width: 130px;">STATUS</th>
+                    <th style="width: 130px;" class="text-end">ACTIONS</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Items.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            No classes found.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var item in Model.Items)
+                    {
+                        var statusClass = item.Status.ToUpperInvariant() switch
+                        {
+                            "ACTIVE" => "ams-class-active",
+                            "COMPLETED" => "ams-class-completed",
+                            _ => "ams-class-cancelled"
+                        };
+
+                        <tr>
+                            <td class="fw-semibold">@item.ClassCode</td>
+                            <td>@item.SubjectName</td>
+                            <td>@item.SemesterName</td>
+                            <td>@item.LecturerName</td>
+                            <td>
+                                <span class="fw-medium">@item.MaxStudents</span>
+                                <span class="small text-muted">(@item.EnrolledCount enrolled)</span>
+                            </td>
+                            <td>
+                                <span class="ams-class-status @statusClass">@item.Status</span>
+                            </td>
+                            <td class="text-end">
+                                <a asp-controller="Admin"
+                                   asp-action="ClassDetail"
+                                   asp-route-id="@item.ClassId"
+                                   class="btn btn-sm btn-outline-primary">
+                                    View detail
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <partial name="Partials/_ClassPagination" model="Model" />
+</div>

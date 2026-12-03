@@ -32,6 +32,8 @@ builder.Services.AddScoped<IAdminSettingRepository, AdminSettingRepository>();
 builder.Services.AddScoped<IAdminSettingService, AdminSettingService>();
 builder.Services.AddScoped<IAdminAssignmentTemplateRepository, AdminAssignmentTemplateRepository>();
 builder.Services.AddScoped<IAdminAssignmentTemplateService, AdminAssignmentTemplateService>();
+builder.Services.AddScoped<IAdminClassRepository, AdminClassRepository>();
+builder.Services.AddScoped<IAdminClassService, AdminClassService>();
 
 var app = builder.Build();
 

@@ -1,4 +1,5 @@
 using ASM_System.Application.DTOs.Admin.AssignmentTemplates;
+using ASM_System.Application.DTOs.Admin.Classes;
 using ASM_System.Application.DTOs.Admin.Settings;
 using ASM_System.Application.DTOs.Common;
 
@@ -53,5 +54,33 @@ public interface IAdminApiClient
 
     Task<ApiResponse<object?>> DeleteAssignmentTemplateAsync(
         long templateId,
+        CancellationToken cancellationToken = default);
+
+    // Admin Classes (UC-14..17 + Import Excel)
+    Task<ApiResponse<PagedResult<AdminClassListItemDto>>> GetClassesAsync(
+        AdminClassFilterDto filter,
+        CancellationToken cancellationToken = default);
+
+    Task<ApiResponse<AdminClassFormOptionsDto>> GetClassOptionsAsync(
+        bool includeInactive = false,
+        CancellationToken cancellationToken = default);
+
+    Task<ApiResponse<AdminClassDetailDto>> GetClassDetailAsync(
+        long classId,
+        CancellationToken cancellationToken = default);
+
+    Task<ApiResponse<AdminClassDetailDto>> CreateClassAsync(
+        CreateAdminClassRequestDto request,
+        CancellationToken cancellationToken = default);
+
+    Task<ApiResponse<AdminClassDetailDto>> UpdateClassAsync(
+        long classId,
+        UpdateAdminClassRequestDto request,
+        CancellationToken cancellationToken = default);
+
+    Task<ApiResponse<ClassImportResultDto>> ImportClassesAsync(
+        Stream fileStream,
+        string fileName,
+        string? contentType,
         CancellationToken cancellationToken = default);
 }

@@ -1,0 +1,63 @@
+@model ASM_System.Web.Models.Admin.AdminClassListViewModel
+
+<div class="ams-card mb-3">
+    <form method="post"
+          asp-controller="Admin"
+          asp-action="ImportClasses"
+          asp-route-keyword="@Model.Keyword"
+          asp-route-subjectId="@Model.SubjectId"
+          asp-route-semesterId="@Model.SemesterId"
+          asp-route-status="@Model.Status"
+          enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+
+        <div class="row g-3 align-items-end">
+            <div class="col-lg-4">
+                <div class="fw-semibold mb-1">Bulk Import</div>
+                <div class="small text-muted">Add many classes from one Excel workbook (.xlsx or .xls).</div>
+            </div>
+
+            <div class="col-lg-6">
+                <label for="excelFileInput" class="form-label fw-medium small text-secondary mb-1">Excel file</label>
+                <input id="excelFileInput"
+                       name="excelFile"
+                       type="file"
+                       accept=".xlsx,.xls"
+                       class="form-control" />
+            </div>
+
+            <div class="col-lg-2 d-grid">
+                <button type="submit" class="btn ams-btn-primary">Import Excel</button>
+            </div>
+        </div>
+
+        <div class="small text-muted mt-2">
+            Columns: <code>class_code</code>, <code>subject</code>, <code>semester</code>, <code>lecturer</code>, <code>max_students</code>, <code>status</code>.
+            Subject/semester accept id, key, short code, or name; lecturer accepts id, email, username, or full name.
+        </div>
+    </form>
+
+    @if (Model.ImportResult is not null)
+    {
+        <div class="mt-3 pt-3 border-top">
+            <div class="d-flex gap-3 flex-wrap small mb-2">
+                <span>Total rows: <strong>@Model.ImportResult.TotalRows</strong></span>
+                <span class="text-success">Created: <strong>@Model.ImportResult.CreatedCount</strong></span>
+                <span class="text-danger">Skipped: <strong>@Model.ImportResult.SkippedCount</strong></span>
+            </div>
+
+            @if (Model.ImportResult.RowErrors.Count > 0)
+            {
+                <div class="alert alert-warning mb-0 py-2 px-3">
+                    <div class="fw-semibold small mb-1">Import Issues</div>
+                    <ul class="small mb-0 ps-3">
+                        @foreach (var err in Model.ImportResult.RowErrors)
+                        {
+                            <li><span class="badge text-bg-light border me-1">@err.MessageCode</span> @err.Message</li>
+                        }
+                    </ul>
+                </div>
+            }
+        </div>
+    }
+</div>

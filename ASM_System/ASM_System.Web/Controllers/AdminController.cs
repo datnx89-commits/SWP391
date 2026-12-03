@@ -1,4 +1,5 @@
 using ASM_System.Application.DTOs.Admin.AssignmentTemplates;
+using ASM_System.Application.DTOs.Admin.Classes;
 using ASM_System.Application.DTOs.Admin.Settings;
 using ASM_System.Web.Models.Admin;
 using ASM_System.Web.Services.Interfaces;
@@ -229,5 +230,105 @@ public class AdminController(IAdminPageService adminPageService) : Controller
             page,
             pageSize
         });
+    }
+
+    // =========================================================================
+    // ADMIN CLASS MANAGEMENT (UC-14..17 + SRS 13.3 Import Excel)
+    // =========================================================================
+
+    [HttpGet]
+    public async Task<IActionResult> Classes(
+        [FromQuery] AdminClassFilterDto filter,
+        CancellationToken cancellationToken)
+    {
+        var successMessage = TempData["AdminSuccess"] as string;
+        var errorMessage = TempData["AdminError"] as string;
+
+        var model = await adminPageService.BuildClassListViewModelAsync(
+            filter,
+            importResult: null,
+            successMessage,
+            errorMessage,
+            cancellationToken);
+
+        return View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ImportClasses(
+        IFormFile? excelFile,
+        [FromQuery] AdminClassFilterDto filter,
+        CancellationToken cancellationToken)
+    {
+        var response = await adminPageService.ImportClassesAsync(excelFile, cancellationToken);
+        var model = await adminPageService.BuildClassListViewModelAsync(
+            filter,
+            importResult: response.Data,
+            successMessage: response.Success && (response.Data?.CreatedCount ?? 0) > 0 ? response.Message : null,
+            errorMessage: !response.Success || (response.Data is not null && response.Data.CreatedCount == 0) ? response.Message : null,
+            cancellationToken);
+
+        return View("Classes", model);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> AddClass(CancellationToken cancellationToken)
+    {
+        var model = await adminPageService.BuildAddClassViewModelAsync(null, cancellationToken);
+        return View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AddClass(
+        AdminClassFormViewModel form,
+        CancellationToken cancellationToken)
+    {
+        var response = await adminPageService.CreateClassAsync(form, cancellationToken);
+        if (!response.Success)
+        {
+            form.ErrorMessage = response.Message;
+            form.ValidationErrors = response.Errors;
+            var hydrated = await adminPageService.BuildAddClassViewModelAsync(form, cancellationToken);
+            return View(hydrated);
+        }
+
+        TempData["AdminSuccess"] = response.Message;
+        return RedirectToAction(nameof(Classes));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> ClassDetail(long id, CancellationToken cancellationToken)
+    {
+        var (model, errorMessage) = await adminPageService.BuildClassDetailViewModelAsync(id, null, cancellationToken);
+        if (model is null)
+        {
+            TempData["AdminError"] = errorMessage ?? "Class was not found.";
+            return RedirectToAction(nameof(Classes));
+        }
+
+        return View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ClassDetail(
+        long id,
+        AdminClassFormViewModel form,
+        CancellationToken cancellationToken)
+    {
+        form.ClassId = id;
+        var response = await adminPageService.UpdateClassAsync(id, form, cancellationToken);
+        if (!response.Success)
+        {
+            form.ErrorMessage = response.Message;
+            form.ValidationErrors = response.Errors;
+            var (hydrated, _) = await adminPageService.BuildClassDetailViewModelAsync(id, form, cancellationToken);
+            return View(hydrated ?? form);
+        }
+
+        TempData["AdminSuccess"] = response.Message;
+        return RedirectToAction(nameof(Classes));
     }
 }

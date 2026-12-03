@@ -1,4 +1,5 @@
 using ASM_System.Application.DTOs.Admin.AssignmentTemplates;
+using ASM_System.Application.DTOs.Admin.Classes;
 using ASM_System.Application.DTOs.Admin.Settings;
 using ASM_System.Application.DTOs.Common;
 using ASM_System.Web.Models.Admin;
@@ -290,5 +291,192 @@ public class AdminPageService(IAdminApiClient apiClient) : IAdminPageService
         CancellationToken cancellationToken = default)
     {
         return await apiClient.DeleteAssignmentTemplateAsync(templateId, cancellationToken);
+    }
+
+    public async Task<AdminClassListViewModel> BuildClassListViewModelAsync(
+        AdminClassFilterDto filter,
+        ClassImportResultDto? importResult,
+        string? successMessage,
+        string? errorMessage,
+        CancellationToken cancellationToken = default)
+    {
+        filter ??= new AdminClassFilterDto();
+        var page = filter.Page < 1 ? 1 : filter.Page;
+        var pageSize = filter.PageSize is < 1 or > 50 ? 10 : filter.PageSize;
+
+        var model = new AdminClassListViewModel
+        {
+            Keyword = filter.Keyword?.Trim(),
+            SubjectId = filter.SubjectId.HasValue && filter.SubjectId.Value > 0 ? filter.SubjectId : null,
+            SemesterId = filter.SemesterId.HasValue && filter.SemesterId.Value > 0 ? filter.SemesterId : null,
+            Status = string.IsNullOrWhiteSpace(filter.Status) ? "ALL" : filter.Status.Trim().ToUpperInvariant(),
+            Page = page,
+            PageSize = pageSize,
+            ImportResult = importResult,
+            SuccessMessage = successMessage,
+            ErrorMessage = errorMessage
+        };
+
+        var optionsTask = apiClient.GetClassOptionsAsync(includeInactive: true, cancellationToken);
+        var listTask = apiClient.GetClassesAsync(new AdminClassFilterDto
+        {
+            Keyword = model.Keyword,
+            SubjectId = model.SubjectId,
+            SemesterId = model.SemesterId,
+            Status = model.Status,
+            Page = model.Page,
+            PageSize = model.PageSize
+        }, cancellationToken);
+
+        await Task.WhenAll(optionsTask, listTask);
+
+        var optionsResponse = optionsTask.Result;
+        if (optionsResponse.Success && optionsResponse.Data is not null)
+        {
+            model.Subjects = optionsResponse.Data.Subjects;
+            model.Semesters = optionsResponse.Data.Semesters;
+        }
+
+        var listResponse = listTask.Result;
+        if (!listResponse.Success)
+        {
+            model.ErrorMessage = string.IsNullOrWhiteSpace(model.ErrorMessage)
+                ? listResponse.Message
+                : model.ErrorMessage;
+            return model;
+        }
+
+        if (listResponse.Data is not null)
+        {
+            model.Items = listResponse.Data.Items;
+            model.Pagination = listResponse.Data.Pagination;
+        }
+
+        if (model.Items.Count == 0 && model.ImportResult is null && string.IsNullOrWhiteSpace(model.ErrorMessage))
+        {
+            model.InfoMessage = "No classes found.";
+        }
+
+        return model;
+    }
+
+    public async Task<AdminClassFormViewModel> BuildAddClassViewModelAsync(
+        AdminClassFormViewModel? existingForm = null,
+        CancellationToken cancellationToken = default)
+    {
+        var model = existingForm ?? new AdminClassFormViewModel();
+        var optionsResponse = await apiClient.GetClassOptionsAsync(includeInactive: false, cancellationToken);
+
+        if (optionsResponse.Success && optionsResponse.Data is not null)
+        {
+            model.Subjects = optionsResponse.Data.Subjects;
+            model.Semesters = optionsResponse.Data.Semesters;
+            model.Lecturers = optionsResponse.Data.Lecturers;
+            model.Statuses = optionsResponse.Data.Statuses;
+        }
+        else if (string.IsNullOrWhiteSpace(model.ErrorMessage))
+        {
+            model.ErrorMessage = optionsResponse.Message;
+        }
+
+        return model;
+    }
+
+    public async Task<(AdminClassFormViewModel? Model, string? ErrorMessage)> BuildClassDetailViewModelAsync(
+        long classId,
+        AdminClassFormViewModel? existingForm = null,
+        CancellationToken cancellationToken = default)
+    {
+        var optionsTask = apiClient.GetClassOptionsAsync(includeInactive: true, cancellationToken);
+        var detailTask = apiClient.GetClassDetailAsync(classId, cancellationToken);
+        await Task.WhenAll(optionsTask, detailTask);
+
+        var detailResponse = detailTask.Result;
+        if (!detailResponse.Success || detailResponse.Data is null)
+        {
+            return (null, detailResponse.Message);
+        }
+
+        var d = detailResponse.Data;
+        var model = existingForm ?? new AdminClassFormViewModel
+        {
+            ClassId = d.ClassId,
+            ClassCode = d.ClassCode,
+            SubjectId = d.SubjectId,
+            SemesterId = d.SemesterId,
+            TeacherId = d.TeacherId,
+            MaxStudents = d.MaxStudents,
+            Status = d.Status
+        };
+
+        model.ClassId = d.ClassId;
+        model.EnrolledCount = d.EnrolledCount;
+        model.AssignmentCount = d.AssignmentCount;
+        model.GroupCount = d.GroupCount;
+
+        var optionsResponse = optionsTask.Result;
+        if (optionsResponse.Success && optionsResponse.Data is not null)
+        {
+            model.Subjects = optionsResponse.Data.Subjects
+                .Where(s => s.IsActive || s.Id == d.SubjectId)
+                .ToList();
+            model.Semesters = optionsResponse.Data.Semesters
+                .Where(s => s.IsActive || s.Id == d.SemesterId)
+                .ToList();
+            model.Lecturers = optionsResponse.Data.Lecturers
+                .Where(l => l.IsActive || l.Id == d.TeacherId)
+                .ToList();
+            model.Statuses = optionsResponse.Data.Statuses;
+        }
+
+        return (model, null);
+    }
+
+    public async Task<ApiResponse<AdminClassDetailDto>> CreateClassAsync(
+        AdminClassFormViewModel form,
+        CancellationToken cancellationToken = default)
+    {
+        var request = new CreateAdminClassRequestDto
+        {
+            ClassCode = form.ClassCode,
+            SubjectId = form.SubjectId,
+            SemesterId = form.SemesterId,
+            TeacherId = form.TeacherId,
+            MaxStudents = form.MaxStudents,
+            Status = form.Status
+        };
+
+        return await apiClient.CreateClassAsync(request, cancellationToken);
+    }
+
+    public async Task<ApiResponse<AdminClassDetailDto>> UpdateClassAsync(
+        long classId,
+        AdminClassFormViewModel form,
+        CancellationToken cancellationToken = default)
+    {
+        var request = new UpdateAdminClassRequestDto
+        {
+            ClassCode = form.ClassCode,
+            SubjectId = form.SubjectId,
+            SemesterId = form.SemesterId,
+            TeacherId = form.TeacherId,
+            MaxStudents = form.MaxStudents,
+            Status = form.Status
+        };
+
+        return await apiClient.UpdateClassAsync(classId, request, cancellationToken);
+    }
+
+    public async Task<ApiResponse<ClassImportResultDto>> ImportClassesAsync(
+        IFormFile? excelFile,
+        CancellationToken cancellationToken = default)
+    {
+        if (excelFile is null || excelFile.Length == 0)
+        {
+            return ApiResponse<ClassImportResultDto>.Fail(400, "MSG-CLASS-06", "No Excel file was selected.");
+        }
+
+        await using var stream = excelFile.OpenReadStream();
+        return await apiClient.ImportClassesAsync(stream, excelFile.FileName, excelFile.ContentType, cancellationToken);
     }
 }

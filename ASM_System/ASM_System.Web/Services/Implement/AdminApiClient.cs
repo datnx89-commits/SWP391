@@ -1,6 +1,8 @@
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using ASM_System.Application.DTOs.Admin.AssignmentTemplates;
+using ASM_System.Application.DTOs.Admin.Classes;
 using ASM_System.Application.DTOs.Admin.Settings;
 using ASM_System.Application.DTOs.Common;
 using ASM_System.Web.Services.Interfaces;
@@ -156,6 +158,104 @@ public class AdminApiClient(HttpClient httpClient) : IAdminApiClient
     {
         return await SendAsync<object?>(
             () => httpClient.DeleteAsync($"api/v1/admin/assignment-templates/{templateId}", cancellationToken),
+            cancellationToken);
+    }
+
+    public async Task<ApiResponse<PagedResult<AdminClassListItemDto>>> GetClassesAsync(
+        AdminClassFilterDto filter,
+        CancellationToken cancellationToken = default)
+    {
+        var query = new Dictionary<string, string?>
+        {
+            ["page"] = (filter.Page < 1 ? 1 : filter.Page).ToString(),
+            ["pageSize"] = (filter.PageSize < 1 ? 10 : filter.PageSize).ToString()
+        };
+
+        if (!string.IsNullOrWhiteSpace(filter.Keyword))
+        {
+            query["keyword"] = filter.Keyword.Trim();
+        }
+
+        if (filter.SubjectId.HasValue && filter.SubjectId.Value > 0)
+        {
+            query["subjectId"] = filter.SubjectId.Value.ToString();
+        }
+
+        if (filter.SemesterId.HasValue && filter.SemesterId.Value > 0)
+        {
+            query["semesterId"] = filter.SemesterId.Value.ToString();
+        }
+
+        if (filter.LecturerId.HasValue && filter.LecturerId.Value > 0)
+        {
+            query["lecturerId"] = filter.LecturerId.Value.ToString();
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.Status))
+        {
+            query["status"] = filter.Status.Trim();
+        }
+
+        var url = QueryHelpers.AddQueryString("api/v1/admin/classes", query);
+        return await SendAsync<PagedResult<AdminClassListItemDto>>(
+            () => httpClient.GetAsync(url, cancellationToken),
+            cancellationToken);
+    }
+
+    public async Task<ApiResponse<AdminClassFormOptionsDto>> GetClassOptionsAsync(
+        bool includeInactive = false,
+        CancellationToken cancellationToken = default)
+    {
+        var url = includeInactive
+            ? "api/v1/admin/classes/options?includeInactive=true"
+            : "api/v1/admin/classes/options";
+        return await SendAsync<AdminClassFormOptionsDto>(
+            () => httpClient.GetAsync(url, cancellationToken),
+            cancellationToken);
+    }
+
+    public async Task<ApiResponse<AdminClassDetailDto>> GetClassDetailAsync(
+        long classId,
+        CancellationToken cancellationToken = default)
+    {
+        return await SendAsync<AdminClassDetailDto>(
+            () => httpClient.GetAsync($"api/v1/admin/classes/{classId}", cancellationToken),
+            cancellationToken);
+    }
+
+    public async Task<ApiResponse<AdminClassDetailDto>> CreateClassAsync(
+        CreateAdminClassRequestDto request,
+        CancellationToken cancellationToken = default)
+    {
+        return await SendAsync<AdminClassDetailDto>(
+            () => httpClient.PostAsJsonAsync("api/v1/admin/classes", request, cancellationToken),
+            cancellationToken);
+    }
+
+    public async Task<ApiResponse<AdminClassDetailDto>> UpdateClassAsync(
+        long classId,
+        UpdateAdminClassRequestDto request,
+        CancellationToken cancellationToken = default)
+    {
+        return await SendAsync<AdminClassDetailDto>(
+            () => httpClient.PutAsJsonAsync($"api/v1/admin/classes/{classId}", request, cancellationToken),
+            cancellationToken);
+    }
+
+    public async Task<ApiResponse<ClassImportResultDto>> ImportClassesAsync(
+        Stream fileStream,
+        string fileName,
+        string? contentType,
+        CancellationToken cancellationToken = default)
+    {
+        using var form = new MultipartFormDataContent();
+        using var streamContent = new StreamContent(fileStream);
+        streamContent.Headers.ContentType = new MediaTypeHeaderValue(
+            string.IsNullOrWhiteSpace(contentType) ? "application/octet-stream" : contentType);
+        form.Add(streamContent, "file", fileName);
+
+        return await SendAsync<ClassImportResultDto>(
+            () => httpClient.PostAsync("api/v1/admin/classes/import", form, cancellationToken),
             cancellationToken);
     }
 

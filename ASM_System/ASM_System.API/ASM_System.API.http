@@ -81,3 +81,41 @@ Content-Type: application/json
 ### 12. Delete Assignment Template (UC-25)
 DELETE {{ASM_System.API_HostAddress}}/api/v1/admin/assignment-templates/1
 Accept: application/json
+
+### 13. Admin Class List (UC-14)
+GET {{ASM_System.API_HostAddress}}/api/v1/admin/classes?page=1&pageSize=10
+Accept: application/json
+
+### 14. Admin Class Form Options
+GET {{ASM_System.API_HostAddress}}/api/v1/admin/classes/options
+Accept: application/json
+
+### 15. Admin Class Detail (UC-15)
+GET {{ASM_System.API_HostAddress}}/api/v1/admin/classes/1
+Accept: application/json
+
+### 16. Create Admin Class (UC-16)
+POST {{ASM_System.API_HostAddress}}/api/v1/admin/classes
+Content-Type: application/json
+
+{
+  "classCode": "SE1820",
+  "subjectId": 5,
+  "semesterId": 6,
+  "teacherId": 3,
+  "maxStudents": 30,
+  "status": "ACTIVE"
+}
+
+### 17. Update Admin Class (UC-17)
+PUT {{ASM_System.API_HostAddress}}/api/v1/admin/classes/1
+Content-Type: application/json
+
+{
+  "classCode": "SWP391-FA26-01",
+  "subjectId": 5,
+  "semesterId": 6,
+  "teacherId": 3,
+  "maxStudents": 32,
+  "status": "ACTIVE"
+}

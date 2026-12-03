@@ -1,0 +1,136 @@
+@model ASM_System.Web.Models.Admin.AdminClassFormViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Class Detail";
+}
+
+<div class="ams-page-header">
+    <div>
+        <span class="ams-role-badge">Administrator</span>
+        <h1 class="ams-page-title">Class Detail</h1>
+        <p class="ams-page-subtitle">Create or update class information.</p>
+    </div>
+    <a asp-controller="Admin" asp-action="Classes" class="btn btn-outline-secondary">
+        Back to list
+    </a>
+</div>
+
+<div class="row g-3 mb-3" style="max-width: 920px;">
+    <div class="col-sm-4">
+        <div class="ams-card py-3">
+            <div class="small text-muted">Enrolled Students</div>
+            <div class="fs-4 fw-bold">@Model.EnrolledCount <span class="fs-6 fw-normal text-muted">/ @Model.MaxStudents</span></div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="ams-card py-3">
+            <div class="small text-muted">Published Assignments</div>
+            <div class="fs-4 fw-bold">@Model.AssignmentCount</div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="ams-card py-3">
+            <div class="small text-muted">Student Groups</div>
+            <div class="fs-4 fw-bold">@Model.GroupCount</div>
+        </div>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <div class="alert alert-danger mb-3" role="alert" style="max-width: 920px;">
+        <div class="fw-semibold">@Model.ErrorMessage</div>
+        @if (Model.ValidationErrors.Count > 0)
+        {
+            <ul class="mb-0 mt-1 ps-3">
+                @foreach (var err in Model.ValidationErrors)
+                {
+                    <li>@err</li>
+                }
+            </ul>
+        }
+    </div>
+}
+
+<div class="ams-card" style="max-width: 920px;">
+    <form method="post" asp-controller="Admin" asp-action="ClassDetail" asp-route-id="@Model.ClassId" novalidate>
+        @Html.AntiForgeryToken()
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label for="classCode" class="form-label fw-medium">Class code <span class="text-danger">*</span></label>
+                <input id="classCode"
+                       name="ClassCode"
+                       type="text"
+                       class="form-control text-uppercase"
+                       value="@Model.ClassCode"
+                       maxlength="30"
+                       required />
+            </div>
+
+            <div class="col-md-6">
+                <label for="subjectId" class="form-label fw-medium">Subject <span class="text-danger">*</span></label>
+                <select id="subjectId" name="SubjectId" class="form-select" required>
+                    @foreach (var subject in Model.Subjects)
+                    {
+                        <option value="@subject.Id" selected="@(Model.SubjectId == subject.Id)">
+                            @subject.Name@(subject.IsActive ? "" : " (Inactive)")
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label for="semesterId" class="form-label fw-medium">Semester <span class="text-danger">*</span></label>
+                <select id="semesterId" name="SemesterId" class="form-select" required>
+                    @foreach (var semester in Model.Semesters)
+                    {
+                        <option value="@semester.Id" selected="@(Model.SemesterId == semester.Id)">
+                            @semester.Name@(semester.IsActive ? "" : " (Inactive)")
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label for="teacherId" class="form-label fw-medium">Lecturer <span class="text-danger">*</span></label>
+                <select id="teacherId" name="TeacherId" class="form-select" required>
+                    @foreach (var lecturer in Model.Lecturers)
+                    {
+                        <option value="@lecturer.Id" selected="@(Model.TeacherId == lecturer.Id)">
+                            @lecturer.Name@(!string.IsNullOrWhiteSpace(lecturer.Extra) ? $" ({lecturer.Extra})" : "")@(lecturer.IsActive ? "" : " [Inactive]")
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label for="maxStudents" class="form-label fw-medium">Capacity <span class="text-danger">*</span></label>
+                <input id="maxStudents"
+                       name="MaxStudents"
+                       type="number"
+                       min="1"
+                       class="form-control"
+                       value="@Model.MaxStudents"
+                       required />
+            </div>
+
+            <div class="col-md-6">
+                <label for="status" class="form-label fw-medium">Status <span class="text-danger">*</span></label>
+                <select id="status" name="Status" class="form-select" required>
+                    @foreach (var st in Model.Statuses)
+                    {
+                        <option value="@st" selected="@(string.Equals(Model.Status, st, StringComparison.OrdinalIgnoreCase))">
+                            @st
+                        </option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <a asp-controller="Admin" asp-action="Classes" class="btn btn-outline-secondary">Back to list</a>
+            <button type="submit" class="btn ams-btn-primary">Save class</button>
+        </div>
+    </form>
+</div>
