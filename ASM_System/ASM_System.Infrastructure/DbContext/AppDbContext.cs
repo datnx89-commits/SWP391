@@ -482,7 +482,9 @@ public partial class AppDbContext : Microsoft.EntityFrameworkCore.DbContext
 
         modelBuilder.Entity<Vote>(entity =>
         {
-            entity.HasIndex(e => new { e.AssignmentId, e.GroupId, e.StudentId }, "UQ_Votes_assignment_group_student").IsUnique();
+            entity.HasIndex(
+                e => new { e.AssignmentId, e.GroupId, e.StudentId, e.TargetStudentId },
+                "UQ_Votes_assignment_group_student_target").IsUnique();
 
             entity.Property(e => e.VoteId).HasColumnName("vote_id");
             entity.Property(e => e.AssignmentId).HasColumnName("assignment_id");
@@ -493,10 +495,15 @@ public partial class AppDbContext : Microsoft.EntityFrameworkCore.DbContext
             entity.Property(e => e.GroupId).HasColumnName("group_id");
             entity.Property(e => e.Stars).HasColumnName("stars");
             entity.Property(e => e.StudentId).HasColumnName("student_id");
+            entity.Property(e => e.TargetStudentId).HasColumnName("target_student_id");
             entity.Property(e => e.UpdatedAt)
                 .HasPrecision(0)
                 .HasDefaultValueSql("(sysutcdatetime())", "DF_Votes_updated_at")
                 .HasColumnName("updated_at");
+            entity.Property(e => e.VoteComment)
+                .HasMaxLength(500)
+                .HasDefaultValue("", "DF_Votes_vote_comment")
+                .HasColumnName("vote_comment");
 
             entity.HasOne(d => d.AssignmentGroup).WithMany(p => p.Votes)
                 .HasForeignKey(d => new { d.AssignmentId, d.GroupId })
@@ -506,6 +513,11 @@ public partial class AppDbContext : Microsoft.EntityFrameworkCore.DbContext
                 .HasForeignKey(d => new { d.GroupId, d.StudentId })
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Votes_voter_member");
+
+            entity.HasOne(d => d.TargetGroupMember).WithMany()
+                .HasForeignKey(d => new { d.GroupId, d.TargetStudentId })
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Votes_target_member");
         });
 
         OnModelCreatingPartial(modelBuilder);

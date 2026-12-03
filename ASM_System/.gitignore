@@ -3,6 +3,10 @@
 ##
 ## Get latest from `dotnet new gitignore`
 
+# Local submission upload storage
+storage/
+ASM_System.API/storage/
+
 # dotenv files
 .env
 

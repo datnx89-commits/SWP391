@@ -1,0 +1,137 @@
+using System.Security.Claims;
+using ASM_System.Application.Common;
+using ASM_System.Application.DTOs.Common;
+using ASM_System.Application.Interfaces.IServices;
+
+namespace ASM_System.API.Services;
+
+public class CurrentUserService(
+    IHttpContextAccessor httpContextAccessor,
+    IHostEnvironment hostEnvironment,
+    IConfiguration configuration) : ICurrentUserService
+{
+    private static readonly string[] UserIdClaimTypes =
+    [
+        ClaimTypes.NameIdentifier,
+        "userId",
+        "sub"
+    ];
+
+    private static readonly string[] RoleClaimTypes =
+    [
+        ClaimTypes.Role,
+        "role",
+        "roles"
+    ];
+
+    public bool IsAuthenticated() =>
+        httpContextAccessor.HttpContext?.User?.Identity?.IsAuthenticated == true;
+
+    public long? GetCurrentUserId()
+    {
+        var user = httpContextAccessor.HttpContext?.User;
+        if (user?.Identity?.IsAuthenticated == true)
+        {
+            foreach (var claimType in UserIdClaimTypes)
+            {
+                var raw = user.FindFirst(claimType)?.Value;
+                if (long.TryParse(raw, out var id) && id > 0)
+                {
+                    return id;
+                }
+            }
+
+            return null;
+        }
+
+        // Local development fallback before JWT middleware is wired on merge with DucNHM.
+        if (hostEnvironment.IsDevelopment())
+        {
+            var headerId = httpContextAccessor.HttpContext?.Request.Headers["X-Dev-User-Id"].FirstOrDefault();
+            if (long.TryParse(headerId, out var fromHeader) && fromHeader > 0)
+            {
+                return fromHeader;
+            }
+        }
+
+        return null;
+    }
+
+    public bool IsInRole(string role)
+    {
+        var user = httpContextAccessor.HttpContext?.User;
+        if (user?.Identity?.IsAuthenticated != true)
+        {
+            return false;
+        }
+
+        if (user.IsInRole(role))
+        {
+            return true;
+        }
+
+        return RoleClaimTypes.Any(claimType =>
+            user.FindAll(claimType).Any(c =>
+                string.Equals(c.Value, role, StringComparison.OrdinalIgnoreCase)));
+    }
+
+    public UserAccessResult AuthorizeRoles(params string[] allowedRoles)
+    {
+        if (IsAuthenticated())
+        {
+            if (allowedRoles.Length > 0 && !allowedRoles.Any(IsInRole))
+            {
+                return UserAccessResult.Denied(
+                    StatusCodes.Status403Forbidden,
+                    Messages.AuthForbidden,
+                    Messages.Get(Messages.AuthForbidden));
+            }
+
+            var userId = GetCurrentUserId();
+            return userId.HasValue
+                ? UserAccessResult.Allowed(userId.Value)
+                : UserAccessResult.Denied(
+                    StatusCodes.Status401Unauthorized,
+                    Messages.AuthUnauthorized,
+                    Messages.Get(Messages.AuthUnauthorized));
+        }
+
+        // Local Swagger convenience fallback in Development only (disabled in Testing/Production).
+        if (hostEnvironment.IsDevelopment())
+        {
+            var fallbackId = ResolveDevFallbackUserId(allowedRoles);
+            if (fallbackId.HasValue)
+            {
+                return UserAccessResult.Allowed(fallbackId.Value);
+            }
+        }
+
+        return UserAccessResult.Denied(
+            StatusCodes.Status401Unauthorized,
+            Messages.AuthUnauthorized,
+            Messages.Get(Messages.AuthUnauthorized));
+    }
+
+    private long? ResolveDevFallbackUserId(string[] allowedRoles)
+    {
+        var fromHeader = GetCurrentUserId();
+        if (fromHeader.HasValue)
+        {
+            return fromHeader.Value;
+        }
+
+        if (allowedRoles.Any(r => r.Contains("STUDENT", StringComparison.OrdinalIgnoreCase)))
+        {
+            var studentId = configuration.GetValue<long?>("DevAuth:StudentId");
+            if (studentId > 0) return studentId;
+        }
+
+        if (allowedRoles.Any(r => r.Contains("LECTURER", StringComparison.OrdinalIgnoreCase)))
+        {
+            var lecturerId = configuration.GetValue<long?>("DevAuth:LecturerId");
+            if (lecturerId > 0) return lecturerId;
+        }
+
+        return null;
+    }
+}
