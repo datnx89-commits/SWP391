@@ -2,7 +2,12 @@
     ViewData["Title"] = "Home Page";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="text-center py-5">
+    <h1 class="display-5 fw-bold mb-3">Assignment Management System (AMS)</h1>
+    <p class="text-muted mb-4">Quick navigation for development workspaces.</p>
+    <div class="d-flex justify-content-center gap-3 flex-wrap">
+        <a asp-controller="Admin" asp-action="Settings" class="btn btn-primary btn-lg">
+            Open Admin System Settings
+        </a>
+    </div>
 </div>

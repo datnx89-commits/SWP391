@@ -1,0 +1,108 @@
+@model ASM_System.Web.Models.Admin.AdminSettingFormViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Edit Setting";
+}
+
+<div class="ams-page-header">
+    <div>
+        <span class="ams-role-badge">System management</span>
+        <h1 class="ams-page-title">Edit Setting</h1>
+        <p class="ams-page-subtitle">Update the setting type, name, value, and status.</p>
+    </div>
+    <a asp-controller="Admin" asp-action="Settings" class="btn btn-outline-secondary">
+        Back to setting list
+    </a>
+</div>
+
+<partial name="Partials/_AdminAlertBanner" model="((string?)null, Model.ErrorMessage, (string?)null)" />
+
+<div class="ams-card">
+    <form method="post" asp-controller="Admin" asp-action="EditSetting" asp-route-id="@Model.SettingId" novalidate>
+        @Html.AntiForgeryToken()
+
+        <div class="mb-3">
+            <label for="settingType" class="form-label fw-medium">Type <span class="text-danger">*</span></label>
+            <select id="settingType" name="Type" class="form-select" required>
+                <option value="ROLE" selected="@(string.Equals(Model.Type, "ROLE", StringComparison.OrdinalIgnoreCase))">User Role</option>
+                <option value="SUBJECT" selected="@(string.Equals(Model.Type, "SUBJECT", StringComparison.OrdinalIgnoreCase))">Subject</option>
+                <option value="SEMESTER" selected="@(string.Equals(Model.Type, "SEMESTER", StringComparison.OrdinalIgnoreCase))">Semester</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label for="settingKeyReadonly" class="form-label fw-medium">Setting Key</label>
+            <input id="settingKeyReadonly"
+                   type="text"
+                   class="form-control ams-readonly-input"
+                   value="@Model.SettingKey"
+                   data-code="@Model.SettingCode"
+                   readonly />
+            <div class="form-text">Read-only. The prefix updates automatically if the setting type changes.</div>
+        </div>
+
+        <div class="mb-3">
+            <label for="settingValue" class="form-label fw-medium">Setting Value <span class="text-danger">*</span></label>
+            <input id="settingValue"
+                   name="SettingValue"
+                   type="text"
+                   class="form-control"
+                   value="@Model.SettingValue"
+                   maxlength="500"
+                   required />
+        </div>
+
+        <div class="mb-3">
+            <label for="description" class="form-label fw-medium">Description</label>
+            <textarea id="description"
+                      name="Description"
+                      class="form-control"
+                      rows="4"
+                      maxlength="1000">@Model.Description</textarea>
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label fw-medium d-block">Status <span class="text-danger">*</span></label>
+            <div class="form-check form-check-inline">
+                <input class="form-check-input"
+                       type="radio"
+                       name="IsActive"
+                       id="statusActive"
+                       value="true"
+                       checked="@Model.IsActive" />
+                <label class="form-check-label" for="statusActive">Active</label>
+            </div>
+            <div class="form-check form-check-inline">
+                <input class="form-check-input"
+                       type="radio"
+                       name="IsActive"
+                       id="statusInactive"
+                       value="false"
+                       checked="@(!Model.IsActive)" />
+                <label class="form-check-label" for="statusInactive">Inactive</label>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn ams-btn-primary">Save changes</button>
+            <a asp-controller="Admin" asp-action="Settings" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const typeSelect = document.getElementById('settingType');
+            const keyInput = document.getElementById('settingKeyReadonly');
+            const codePart = (keyInput.getAttribute('data-code') || '').trim().toUpperCase();
+
+            typeSelect.addEventListener('change', function () {
+                const t = (typeSelect.value || '').trim().toUpperCase();
+                if (t && codePart) {
+                    keyInput.value = t + '_' + codePart;
+                }
+            });
+        })();
+    </script>
+}

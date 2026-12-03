@@ -1,0 +1,20 @@
+@model ASM_System.Web.Models.Admin.AdminSettingListViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Setting List";
+}
+
+<div class="ams-page-header">
+    <div>
+        <span class="ams-role-badge">System management</span>
+        <h1 class="ams-page-title">Setting List</h1>
+        <p class="ams-page-subtitle">View and manage roles, subjects, and semesters.</p>
+    </div>
+    <a asp-controller="Admin" asp-action="CreateSetting" class="btn ams-btn-primary">
+        New Setting
+    </a>
+</div>
+
+<partial name="Partials/_AdminAlertBanner" model="(Model.SuccessMessage, Model.ErrorMessage, Model.InfoMessage)" />
+<partial name="Partials/_SettingFilterBar" model="Model" />
+<partial name="Partials/_SettingTable" model="Model" />

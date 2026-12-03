@@ -1,0 +1,39 @@
+@model ASM_System.Web.Models.Admin.AdminSettingListViewModel
+
+<div class="ams-card mb-3">
+    <form method="get" asp-controller="Admin" asp-action="Settings" class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label for="typeFilter" class="form-label fw-medium small text-secondary mb-1">Type</label>
+            <select id="typeFilter" name="type" class="form-select">
+                <option value="ALL" selected="@(Model.Type == "ALL")">All Types</option>
+                <option value="ROLE" selected="@(Model.Type == "ROLE")">User Role</option>
+                <option value="SUBJECT" selected="@(Model.Type == "SUBJECT")">Subject</option>
+                <option value="SEMESTER" selected="@(Model.Type == "SEMESTER")">Semester</option>
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label for="statusFilter" class="form-label fw-medium small text-secondary mb-1">Status</label>
+            <select id="statusFilter" name="status" class="form-select">
+                <option value="ALL" selected="@(Model.Status == "ALL")">All Statuses</option>
+                <option value="ACTIVE" selected="@(Model.Status == "ACTIVE")">Active</option>
+                <option value="INACTIVE" selected="@(Model.Status == "INACTIVE")">Inactive</option>
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label for="keywordInput" class="form-label fw-medium small text-secondary mb-1">Keyword</label>
+            <input id="keywordInput"
+                   name="keyword"
+                   type="text"
+                   class="form-control"
+                   value="@Model.Keyword"
+                   placeholder="Enter key, name, or value" />
+        </div>
+
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn ams-btn-primary flex-grow-1">Search</button>
+            <a asp-controller="Admin" asp-action="Settings" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+</div>

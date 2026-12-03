@@ -1,6 +1,43 @@
 @ASM_System.API_HostAddress = http://localhost:5263
 
-GET {{ASM_System.API_HostAddress}}/weatherforecast/
+### 1. Admin Setting List (UC-18)
+GET {{ASM_System.API_HostAddress}}/api/v1/admin/settings?page=1&pageSize=10
 Accept: application/json
 
-###
+### 2. Admin Setting List with Type, Status, Keyword filters (UC-18)
+GET {{ASM_System.API_HostAddress}}/api/v1/admin/settings?type=SUBJECT&status=ACTIVE&keyword=SWP&page=1&pageSize=10
+Accept: application/json
+
+### 3. Admin Setting Detail (UC-20)
+GET {{ASM_System.API_HostAddress}}/api/v1/admin/settings/1
+Accept: application/json
+
+### 4. Create New Setting - Subject (UC-19)
+POST {{ASM_System.API_HostAddress}}/api/v1/admin/settings
+Content-Type: application/json
+
+{
+  "type": "SUBJECT",
+  "settingCode": "PRN232",
+  "settingValue": "PRN232 - Building Cross-Platform Back-End Application With .NET",
+  "description": "Backend API and Clean Architecture course."
+}
+
+### 5. Update Setting Detail (UC-20)
+PUT {{ASM_System.API_HostAddress}}/api/v1/admin/settings/5
+Content-Type: application/json
+
+{
+  "type": "SUBJECT",
+  "settingValue": "SWP391 - Software Development Project",
+  "description": "Capstone software engineering project course.",
+  "isActive": true
+}
+
+### 6. Change Setting Status (UC-21)
+PATCH {{ASM_System.API_HostAddress}}/api/v1/admin/settings/5/status
+Content-Type: application/json
+
+{
+  "isActive": false
+}

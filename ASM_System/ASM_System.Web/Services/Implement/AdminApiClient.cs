@@ -1,0 +1,131 @@
+using System.Net.Http.Json;
+using System.Text.Json;
+using ASM_System.Application.DTOs.Admin.Settings;
+using ASM_System.Application.DTOs.Common;
+using ASM_System.Web.Services.Interfaces;
+using Microsoft.AspNetCore.WebUtilities;
+
+namespace ASM_System.Web.Services.Implement;
+
+public class AdminApiClient(HttpClient httpClient) : IAdminApiClient
+{
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNameCaseInsensitive = true
+    };
+
+    public async Task<ApiResponse<PagedResult<AdminSettingListItemDto>>> GetSettingsAsync(
+        AdminSettingFilterDto filter,
+        CancellationToken cancellationToken = default)
+    {
+        var query = new Dictionary<string, string?>
+        {
+            ["page"] = (filter.Page < 1 ? 1 : filter.Page).ToString(),
+            ["pageSize"] = (filter.PageSize < 1 ? 10 : filter.PageSize).ToString()
+        };
+
+        if (!string.IsNullOrWhiteSpace(filter.Type))
+        {
+            query["type"] = filter.Type.Trim();
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.Status))
+        {
+            query["status"] = filter.Status.Trim();
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.Keyword))
+        {
+            query["keyword"] = filter.Keyword.Trim();
+        }
+
+        var url = QueryHelpers.AddQueryString("api/v1/admin/settings", query);
+        return await SendAsync<PagedResult<AdminSettingListItemDto>>(
+            () => httpClient.GetAsync(url, cancellationToken),
+            cancellationToken);
+    }
+
+    public async Task<ApiResponse<AdminSettingDetailDto>> GetSettingDetailAsync(
+        long settingId,
+        CancellationToken cancellationToken = default)
+    {
+        return await SendAsync<AdminSettingDetailDto>(
+            () => httpClient.GetAsync($"api/v1/admin/settings/{settingId}", cancellationToken),
+            cancellationToken);
+    }
+
+    public async Task<ApiResponse<AdminSettingDetailDto>> CreateSettingAsync(
+        CreateSettingRequestDto request,
+        CancellationToken cancellationToken = default)
+    {
+        return await SendAsync<AdminSettingDetailDto>(
+            () => httpClient.PostAsJsonAsync("api/v1/admin/settings", request, cancellationToken),
+            cancellationToken);
+    }
+
+    public async Task<ApiResponse<AdminSettingDetailDto>> UpdateSettingAsync(
+        long settingId,
+        UpdateSettingRequestDto request,
+        CancellationToken cancellationToken = default)
+    {
+        return await SendAsync<AdminSettingDetailDto>(
+            () => httpClient.PutAsJsonAsync($"api/v1/admin/settings/{settingId}", request, cancellationToken),
+            cancellationToken);
+    }
+
+    public async Task<ApiResponse<AdminSettingDetailDto>> ChangeSettingStatusAsync(
+        long settingId,
+        UpdateSettingStatusRequestDto request,
+        CancellationToken cancellationToken = default)
+    {
+        return await SendAsync<AdminSettingDetailDto>(
+            () => httpClient.PatchAsJsonAsync($"api/v1/admin/settings/{settingId}/status", request, cancellationToken),
+            cancellationToken);
+    }
+
+    private static async Task<ApiResponse<T>> SendAsync<T>(
+        Func<Task<HttpResponseMessage>> sendRequest,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var response = await sendRequest();
+            var content = await response.Content.ReadAsStringAsync(cancellationToken);
+
+            if (!string.IsNullOrWhiteSpace(content))
+            {
+                var parsed = JsonSerializer.Deserialize<ApiResponse<T>>(content, JsonOptions);
+                if (parsed is not null)
+                {
+                    if (parsed.StatusCode == 0)
+                    {
+                        parsed.StatusCode = (int)response.StatusCode;
+                    }
+
+                    return parsed;
+                }
+            }
+
+            return ApiResponse<T>.Fail(
+                (int)response.StatusCode,
+                "MSG-SYS-01",
+                response.IsSuccessStatusCode
+                    ? "Empty response from API server."
+                    : $"API request failed with status {(int)response.StatusCode}.");
+        }
+        catch (HttpRequestException)
+        {
+            return ApiResponse<T>.Fail(
+                503,
+                "MSG-SYS-01",
+                "Unable to connect to ASM_System.API. Please ensure the API service is running.");
+        }
+        catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return ApiResponse<T>.Fail(
+                504,
+                "MSG-SYS-01",
+                "Request to ASM_System.API timed out.");
+        }
+    }
+}

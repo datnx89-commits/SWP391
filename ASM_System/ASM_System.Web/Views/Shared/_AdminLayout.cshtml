@@ -1,0 +1,70 @@
+@{
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+    var isSettingsActive = currentAction is "Settings" or "CreateSetting" or "EditSetting";
+    var isTemplatesActive = currentAction is "AssignmentTemplates" or "CreateAssignmentTemplate" or "EditAssignmentTemplate";
+    var isClassesActive = currentAction is "Classes" or "AddClass" or "ClassDetail";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - AMS Administrator</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body class="ams-body">
+    <div class="ams-shell">
+        <aside class="ams-sidebar">
+            <a class="ams-brand" asp-controller="Admin" asp-action="Settings">
+                <span class="ams-brand-icon">AMS</span>
+                <div>
+                    <div class="fw-semibold lh-sm">Assignment</div>
+                    <div class="small lh-sm" style="color:#94a3b8;">Management System</div>
+                </div>
+            </a>
+
+            <div class="ams-nav-section">Overview</div>
+            <span class="ams-nav-link disabled">
+                <span>Dashboard</span>
+            </span>
+
+            <div class="ams-nav-section">System Management</div>
+            <span class="ams-nav-link disabled">
+                <span>Users</span>
+            </span>
+            <span class="ams-nav-link @(isClassesActive ? "active" : "disabled")">
+                <span>Classes</span>
+            </span>
+            <span class="ams-nav-link @(isTemplatesActive ? "active" : "disabled")">
+                <span>Assignment templates</span>
+            </span>
+            <a class="ams-nav-link @(isSettingsActive ? "active" : "")"
+               asp-controller="Admin" asp-action="Settings">
+                <span>Settings</span>
+            </a>
+
+            <div class="ams-sidebar-footer">
+                <div class="ams-user-chip">
+                    <span class="ams-avatar">S</span>
+                    <div class="min-w-0">
+                        <div class="ams-user-name">System Administrator</div>
+                        <div class="ams-user-role">Administrator</div>
+                    </div>
+                </div>
+                <a class="small text-decoration-none" style="color:#94a3b8;" asp-controller="Home" asp-action="Index">Home</a>
+            </div>
+        </aside>
+
+        <main class="ams-main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
