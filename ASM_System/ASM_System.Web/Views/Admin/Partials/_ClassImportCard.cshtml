@@ -11,13 +11,13 @@
           enctype="multipart/form-data">
         @Html.AntiForgeryToken()
 
-        <div class="row g-3 align-items-end">
-            <div class="col-lg-4">
-                <div class="fw-semibold mb-1">Bulk Import</div>
-                <div class="small text-muted">Add many classes from one Excel workbook (.xlsx or .xls).</div>
+        <div class="ams-filter-row">
+            <div style="flex: 1 1 210px; min-width: 190px;">
+                <div class="fw-semibold mb-1">Bulk Import Classes</div>
+                <div class="small text-muted">Upload one Excel workbook (.xlsx or .xls) to create multiple classes.</div>
             </div>
 
-            <div class="col-lg-6">
+            <div class="ams-filter-field-wide">
                 <label for="excelFileInput" class="form-label fw-medium small text-secondary mb-1">Excel file</label>
                 <input id="excelFileInput"
                        name="excelFile"
@@ -26,8 +26,15 @@
                        class="form-control" />
             </div>
 
-            <div class="col-lg-2 d-grid">
-                <button type="submit" class="btn ams-btn-primary">Import Excel</button>
+            <div class="ams-filter-actions">
+                <button type="submit" class="btn ams-btn-primary">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <span>Import Excel</span>
+                </button>
             </div>
         </div>
 

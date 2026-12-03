@@ -5,13 +5,13 @@
         <table class="table table-hover ams-table">
             <thead>
                 <tr>
-                    <th style="width: 150px;">CLASS CODE</th>
-                    <th>SUBJECT</th>
-                    <th style="width: 150px;">SEMESTER</th>
-                    <th style="width: 200px;">LECTURER</th>
-                    <th style="width: 120px;">CAPACITY</th>
-                    <th style="width: 130px;">STATUS</th>
-                    <th style="width: 130px;" class="text-end">ACTIONS</th>
+                    <th style="width: 145px;">Class Code</th>
+                    <th>Subject</th>
+                    <th style="width: 115px;">Semester</th>
+                    <th style="width: 160px;">Lecturer</th>
+                    <th style="width: 125px;">Capacity</th>
+                    <th style="width: 105px;">Status</th>
+                    <th style="width: 112px;" class="text-end">Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -34,23 +34,29 @@
                             _ => "ams-class-cancelled"
                         };
 
+                        var progressPct = item.MaxStudents > 0
+                            ? Math.Min(100, (int)Math.Round(item.EnrolledCount * 100.0 / item.MaxStudents))
+                            : 0;
+
                         <tr>
-                            <td class="fw-semibold">@item.ClassCode</td>
+                            <td class="fw-semibold text-nowrap">@item.ClassCode</td>
                             <td>@item.SubjectName</td>
-                            <td>@item.SemesterName</td>
+                            <td class="text-nowrap">@item.SemesterName</td>
                             <td>@item.LecturerName</td>
                             <td>
-                                <span class="fw-medium">@item.MaxStudents</span>
-                                <span class="small text-muted">(@item.EnrolledCount enrolled)</span>
+                                <div class="small fw-semibold">@item.EnrolledCount / @item.MaxStudents</div>
+                                <div class="ams-progress">
+                                    <div class="ams-progress-bar" style="width: @progressPct%;"></div>
+                                </div>
                             </td>
                             <td>
                                 <span class="ams-class-status @statusClass">@item.Status</span>
                             </td>
-                            <td class="text-end">
+                            <td class="text-end text-nowrap">
                                 <a asp-controller="Admin"
                                    asp-action="ClassDetail"
                                    asp-route-id="@item.ClassId"
-                                   class="btn btn-sm btn-outline-primary">
+                                   class="btn btn-sm btn-outline-primary ams-btn-nowrap">
                                     View detail
                                 </a>
                             </td>
