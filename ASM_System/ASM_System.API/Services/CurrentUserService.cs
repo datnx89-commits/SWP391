@@ -48,6 +48,12 @@ public class CurrentUserService(
         // Local development fallback before JWT Authentication middleware is wired on merge.
         if (hostEnvironment.IsDevelopment())
         {
+            var devAdminId = configuration.GetValue<long?>("DevAuth:AdminId");
+            if (devAdminId.HasValue && devAdminId.Value > 0)
+            {
+                return devAdminId.Value;
+            }
+
             var devLecturerId = configuration.GetValue<long?>("DevAuth:LecturerId");
             if (devLecturerId.HasValue && devLecturerId.Value > 0)
             {
@@ -86,6 +92,29 @@ public class CurrentUserService(
                 "Access denied. You do not have permission to access this resource.");
         }
 
+        long? currentUserId = null;
+
+        if (IsAuthenticated())
+        {
+            currentUserId = GetCurrentUserId();
+        }
+        else if (hostEnvironment.IsDevelopment())
+        {
+            if (allowedRoles.Any(r => string.Equals(r, "ROLE_ADMINISTRATOR", StringComparison.OrdinalIgnoreCase)))
+            {
+                currentUserId = configuration.GetValue<long?>("DevAuth:AdminId");
+            }
+            else if (allowedRoles.Any(r => string.Equals(r, "ROLE_LECTURER", StringComparison.OrdinalIgnoreCase)))
+            {
+                currentUserId = configuration.GetValue<long?>("DevAuth:LecturerId");
+            }
+            else
+            {
+                currentUserId = GetCurrentUserId();
+            }
+        }
+
+        if (!currentUserId.HasValue || currentUserId.Value <= 0)
         var currentUserId = GetCurrentUserId();
         if (!currentUserId.HasValue)
         {

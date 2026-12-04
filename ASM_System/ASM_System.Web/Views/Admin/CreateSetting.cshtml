@@ -1,0 +1,102 @@
+@model ASM_System.Web.Models.Admin.AdminSettingFormViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "New Setting";
+}
+
+<div class="ams-page-header">
+    <div>
+        <span class="ams-role-badge">System management</span>
+        <h1 class="ams-page-title">New Setting</h1>
+        <p class="ams-page-subtitle">Add a new subject or semester.</p>
+    </div>
+    <a asp-controller="Admin" asp-action="Settings" class="btn btn-outline-secondary">
+        Back to setting list
+    </a>
+</div>
+
+<partial name="Partials/_AdminAlertBanner" model="((string?)null, Model.ErrorMessage, (string?)null)" />
+
+<div class="ams-card">
+    <form method="post" asp-controller="Admin" asp-action="CreateSetting" novalidate>
+        @Html.AntiForgeryToken()
+
+        <div class="mb-3">
+            <label for="settingType" class="form-label fw-medium">Type <span class="text-danger">*</span></label>
+            <select id="settingType" name="Type" class="form-select" required>
+                <option value="" selected="@(string.IsNullOrWhiteSpace(Model.Type))">Select setting type</option>
+                <option value="SUBJECT" selected="@(string.Equals(Model.Type, "SUBJECT", StringComparison.OrdinalIgnoreCase))">Subject</option>
+                <option value="SEMESTER" selected="@(string.Equals(Model.Type, "SEMESTER", StringComparison.OrdinalIgnoreCase))">Semester</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label for="settingCode" class="form-label fw-medium">Setting Key <span class="text-danger">*</span></label>
+            <input id="settingCode"
+                   name="SettingCode"
+                   type="text"
+                   class="form-control"
+                   value="@Model.SettingCode"
+                   maxlength="90"
+                   placeholder="e.g. PRN232 or SP27"
+                   required />
+            <div class="form-text d-flex justify-content-between flex-wrap gap-2">
+                <span>The selected type prefix is added automatically. Only letters, numbers, and underscores are allowed.</span>
+                <span id="keyPreviewBadge" class="fw-semibold text-primary"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label for="settingValue" class="form-label fw-medium">Setting Value <span class="text-danger">*</span></label>
+            <input id="settingValue"
+                   name="SettingValue"
+                   type="text"
+                   class="form-control"
+                   value="@Model.SettingValue"
+                   maxlength="500"
+                   placeholder="e.g. PRN232 - Building Cross-Platform Back-End Application"
+                   required />
+        </div>
+
+        <div class="mb-4">
+            <label for="description" class="form-label fw-medium">Description</label>
+            <textarea id="description"
+                      name="Description"
+                      class="form-control"
+                      rows="4"
+                      maxlength="1000"
+                      placeholder="Optional description...">@Model.Description</textarea>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn ams-btn-primary">Create</button>
+            <a asp-controller="Admin" asp-action="Settings" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const typeSelect = document.getElementById('settingType');
+            const codeInput = document.getElementById('settingCode');
+            const preview = document.getElementById('keyPreviewBadge');
+
+            function updatePreview() {
+                const t = (typeSelect.value || '').trim().toUpperCase();
+                const c = (codeInput.value || '').trim().toUpperCase();
+                if (t && c) {
+                    preview.textContent = 'Key preview: ' + t + '_' + c;
+                } else if (t) {
+                    preview.textContent = 'Prefix: ' + t + '_';
+                } else {
+                    preview.textContent = '';
+                }
+            }
+
+            typeSelect.addEventListener('change', updatePreview);
+            codeInput.addEventListener('input', updatePreview);
+            updatePreview();
+        })();
+    </script>
+}

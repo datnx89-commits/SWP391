@@ -7,6 +7,7 @@ public class ApiResponse<T>
     public string MessageCode { get; set; } = string.Empty;
     public string Message { get; set; } = string.Empty;
     public T? Data { get; set; }
+    public List<string> Errors { get; set; } = new();
 
     public static ApiResponse<T> Ok(T? data, string messageCode, string message, int statusCode = 200)
     {
@@ -16,6 +17,12 @@ public class ApiResponse<T>
             StatusCode = statusCode,
             MessageCode = messageCode,
             Message = message,
+            Data = data,
+            Errors = new List<string>()
+        };
+    }
+
+    public static ApiResponse<T> Fail(int statusCode, string messageCode, string message, List<string>? errors = null)
             Data = data
         };
     }
@@ -28,6 +35,8 @@ public class ApiResponse<T>
             StatusCode = statusCode,
             MessageCode = messageCode,
             Message = message,
+            Data = default,
+            Errors = errors ?? new List<string>()
             Data = default
         };
     }

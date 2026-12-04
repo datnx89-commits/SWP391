@@ -1,3 +1,7 @@
+using ASM_System.Infrastructure.DbContext;
+using ASM_System.Web.Services.Implement;
+using ASM_System.Web.Services.Interfaces;
+using Microsoft.EntityFrameworkCore;
 using ASM_System.Infrastructure;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using ASM_System.Web.Services.Implement;
@@ -21,6 +25,7 @@ builder.Services.AddHttpClient<ILecturerApiClient, LecturerApiClient>(client =>
     client.BaseAddress = new Uri(apiBaseUrl);
     client.Timeout = TimeSpan.FromSeconds(30);
 });
+builder.Services.AddScoped<IAdminPageService, AdminPageService>();
 
 // Presentation Services
 builder.Services.AddScoped<ILecturerPageService, LecturerPageService>();

@@ -1,0 +1,89 @@
+@model ASM_System.Web.Models.Admin.AdminSettingListViewModel
+
+<div class="ams-table-card">
+    <div class="table-responsive">
+        <table class="table table-hover ams-table">
+            <thead>
+                <tr>
+                    <th style="width: 72px;">Id</th>
+                    <th>Name</th>
+                    <th style="width: 140px;">Type</th>
+                    <th>Description</th>
+                    <th style="width: 110px;">Status</th>
+                    <th style="width: 175px;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Items.Count == 0)
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            No settings found matching the selected filters.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td class="text-muted">@item.SettingId</td>
+                            <td>
+                                <div class="fw-medium">@item.SettingValue</div>
+                                <div class="small text-muted" style="font-size: 0.78rem;">@item.SettingKey</div>
+                            </td>
+                            <td>@item.TypeLabel</td>
+                            <td class="text-secondary">
+                                @(string.IsNullOrWhiteSpace(item.Description) ? "-" : item.Description)
+                            </td>
+                            <td>
+                                @if (item.IsActive)
+                                {
+                                    <span class="ams-status-pill ams-status-active">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="ams-status-pill ams-status-inactive">Inactive</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <a asp-controller="Admin"
+                                       asp-action="EditSetting"
+                                       asp-route-id="@item.SettingId"
+                                       class="btn btn-sm btn-outline-primary">
+                                        Edit
+                                    </a>
+
+                                    <form method="post"
+                                          asp-controller="Admin"
+                                          asp-action="ToggleSettingStatus"
+                                          asp-route-id="@item.SettingId"
+                                          class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="isActive" value="@(!item.IsActive)" />
+                                        <input type="hidden" name="type" value="@Model.Type" />
+                                        <input type="hidden" name="status" value="@Model.Status" />
+                                        <input type="hidden" name="keyword" value="@Model.Keyword" />
+                                        <input type="hidden" name="page" value="@Model.Pagination.Page" />
+                                        <input type="hidden" name="pageSize" value="@Model.Pagination.PageSize" />
+                                        @if (item.IsActive)
+                                        {
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Deactivate</button>
+                                        }
+                                        else
+                                        {
+                                            <button type="submit" class="btn btn-sm btn-outline-success">Activate</button>
+                                        }
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <partial name="Partials/_SettingPagination" model="Model" />
+</div>

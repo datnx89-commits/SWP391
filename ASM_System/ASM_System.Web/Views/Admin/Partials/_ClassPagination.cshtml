@@ -1,0 +1,67 @@
+@model ASM_System.Web.Models.Admin.AdminClassListViewModel
+
+@if (Model.Pagination.TotalItems > 0)
+{
+    var currentPage = Model.Pagination.Page < 1 ? 1 : Model.Pagination.Page;
+    var totalPages = Model.Pagination.TotalPages < 1 ? 1 : Model.Pagination.TotalPages;
+    var startItem = ((currentPage - 1) * Model.Pagination.PageSize) + 1;
+    var endItem = Math.Min(currentPage * Model.Pagination.PageSize, Model.Pagination.TotalItems);
+
+    <div class="d-flex align-items-center justify-content-between px-3 py-3 border-top flex-wrap gap-2">
+        <div class="small text-muted">
+            Showing <strong>@startItem</strong>–<strong>@endItem</strong> of <strong>@Model.Pagination.TotalItems</strong> classes
+        </div>
+
+        @if (totalPages > 1)
+        {
+            <nav aria-label="Classes pagination">
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                        <a class="page-link"
+                           asp-controller="Admin"
+                           asp-action="Classes"
+                           asp-route-keyword="@Model.Keyword"
+                           asp-route-subjectId="@Model.SubjectId"
+                           asp-route-semesterId="@Model.SemesterId"
+                           asp-route-status="@Model.Status"
+                           asp-route-page="@(currentPage - 1)"
+                           asp-route-pageSize="@Model.Pagination.PageSize">
+                            Previous
+                        </a>
+                    </li>
+
+                    @for (var p = 1; p <= totalPages; p++)
+                    {
+                        <li class="page-item @(p == currentPage ? "active" : "")">
+                            <a class="page-link"
+                               asp-controller="Admin"
+                               asp-action="Classes"
+                               asp-route-keyword="@Model.Keyword"
+                               asp-route-subjectId="@Model.SubjectId"
+                               asp-route-semesterId="@Model.SemesterId"
+                               asp-route-status="@Model.Status"
+                               asp-route-page="@p"
+                               asp-route-pageSize="@Model.Pagination.PageSize">
+                                @p
+                            </a>
+                        </li>
+                    }
+
+                    <li class="page-item @(currentPage >= totalPages ? "disabled" : "")">
+                        <a class="page-link"
+                           asp-controller="Admin"
+                           asp-action="Classes"
+                           asp-route-keyword="@Model.Keyword"
+                           asp-route-subjectId="@Model.SubjectId"
+                           asp-route-semesterId="@Model.SemesterId"
+                           asp-route-status="@Model.Status"
+                           asp-route-page="@(currentPage + 1)"
+                           asp-route-pageSize="@Model.Pagination.PageSize">
+                            Next
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    </div>
+}
