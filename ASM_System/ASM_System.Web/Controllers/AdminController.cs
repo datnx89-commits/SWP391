@@ -3,10 +3,12 @@ using ASM_System.Application.DTOs.Admin.Classes;
 using ASM_System.Application.DTOs.Admin.Settings;
 using ASM_System.Web.Models.Admin;
 using ASM_System.Web.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ASM_System.Web.Controllers;
 
+[Authorize(Roles = "ROLE_ADMINISTRATOR")]
 public class AdminController(IAdminPageService adminPageService) : Controller
 {
     [HttpGet]

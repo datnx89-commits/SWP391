@@ -24,7 +24,7 @@ public sealed class DashboardController(IAdminUserService users) : Controller
     public IActionResult SubjectManager() => View("Role", "Subject Manager");
 
     [Authorize(Roles = "ROLE_LECTURER")]
-    public IActionResult Lecturer() => View("Role", "Giảng viên");
+    public IActionResult Lecturer() => RedirectToAction("Dashboard", "Lecturer");
 
     [Authorize(Roles = "ROLE_STUDENT")]
     public IActionResult Student() => View("Role", "Sinh viên");

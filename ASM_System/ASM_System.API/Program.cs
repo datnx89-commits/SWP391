@@ -2,20 +2,26 @@ using ASM_System.API.Services;
 using ASM_System.Application.DTOs.Common;
 using ASM_System.Application.Interfaces.IRepositories;
 using ASM_System.Application.Interfaces.IServices;
+using ASM_System.Infrastructure;
 using ASM_System.Infrastructure.Implement.Repositories;
 using ASM_System.Infrastructure.Implement.Services;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.OpenApi;
-using ASM_System.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers()
-    .ConfigureApiBehaviorOptions(options =>
-    {
-        // Let services validate inputs and return SRS-compliant MSG-* ApiResponse payloads.
-        options.SuppressModelStateInvalidFilter = true;
-    });
+builder.Services.AddControllers(options =>
+{
+    options.Filters.Add<LecturerModelStateValidationFilter>();
+}).ConfigureApiBehaviorOptions(options =>
+{
+    // Let services validate inputs and return SRS-compliant MSG-* payloads (LecturerModelStateValidationFilter handles Lecturer binding errors).
+    options.SuppressModelStateInvalidFilter = true;
+});
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -42,10 +48,15 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddAuthentication("Bearer")
+    .AddScheme<AuthenticationSchemeOptions, BearerJwtAuthenticationHandler>("Bearer", null);
+builder.Services.AddAuthorization();
+
+// Infrastructure (DbContext, Auth/Account, User repositories & services)
+builder.Services.AddInfrastructure(builder.Configuration);
 
 // Common Services
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
-builder.Services.AddInfrastructure(builder.Configuration);
 
 // Admin Module Repositories & Services (AnLN)
 builder.Services.AddScoped<IAdminSettingRepository, AdminSettingRepository>();
@@ -55,7 +66,7 @@ builder.Services.AddScoped<IAdminAssignmentTemplateService, AdminAssignmentTempl
 builder.Services.AddScoped<IAdminClassRepository, AdminClassRepository>();
 builder.Services.AddScoped<IAdminClassService, AdminClassService>();
 
-// Lecturer Module Repositories & Services
+// Lecturer Module Repositories & Services (Thonghb)
 builder.Services.AddScoped<ILecturerClassRepository, LecturerClassRepository>();
 builder.Services.AddScoped<ILecturerStudentRepository, LecturerStudentRepository>();
 builder.Services.AddScoped<ILecturerAssignmentRepository, LecturerAssignmentRepository>();
@@ -73,13 +84,27 @@ app.UseExceptionHandler(errorApp =>
     errorApp.Run(async context =>
     {
         var feature = context.Features.Get<IExceptionHandlerFeature>();
-        var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
-        if (feature?.Error is not null)
+        var exception = feature?.Error;
+
+        if (exception is not null)
         {
-            logger.LogError(feature.Error, "Unhandled exception on {Method} {Path}", context.Request.Method, context.Request.Path);
+            var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
+            logger.LogError(exception, "Unhandled exception on {Method} {Path}", context.Request.Method, context.Request.Path);
         }
 
         context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+
+        if (context.Request.Path.StartsWithSegments("/api/v1/lecturer"))
+        {
+            var message = exception?.InnerException?.Message
+                ?? exception?.Message
+                ?? "An unexpected error occurred.";
+
+            context.Response.ContentType = "text/plain; charset=utf-8";
+            await context.Response.WriteAsync(message);
+            return;
+        }
+
         context.Response.ContentType = "application/json";
         await context.Response.WriteAsJsonAsync(
             ApiResponse<object?>.Fail(
@@ -101,7 +126,35 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+internal sealed class LecturerModelStateValidationFilter : IActionFilter
+{
+    public void OnActionExecuting(ActionExecutingContext context)
+    {
+        if (!context.HttpContext.Request.Path.StartsWithSegments("/api/v1/lecturer")
+            || context.ModelState.IsValid)
+        {
+            return;
+        }
+
+        var errorMessage = string.Join(" ", context.ModelState.Values
+            .SelectMany(v => v.Errors)
+            .Select(e => string.IsNullOrWhiteSpace(e.ErrorMessage) ? "Invalid request parameter." : e.ErrorMessage));
+
+        context.Result = new ContentResult
+        {
+            StatusCode = StatusCodes.Status400BadRequest,
+            ContentType = "text/plain; charset=utf-8",
+            Content = string.IsNullOrWhiteSpace(errorMessage) ? "Invalid request." : errorMessage
+        };
+    }
+
+    public void OnActionExecuted(ActionExecutedContext context)
+    {
+    }
+}

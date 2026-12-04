@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="utf-8" />
@@ -30,6 +30,10 @@
                             @if (User.IsInRole("ROLE_ADMINISTRATOR"))
                             {
                                 <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Dashboard" asp-action="Admin">Quản trị</a></li>
+                            }
+                            @if (User.IsInRole("ROLE_LECTURER"))
+                            {
+                                <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Lecturer" asp-action="Dashboard">Giảng viên</a></li>
                             }
                         }
                     </ul>

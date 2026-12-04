@@ -1,36 +1,38 @@
-using ASM_System.Infrastructure.DbContext;
+using System.Threading.RateLimiting;
+using ASM_System.Infrastructure;
 using ASM_System.Web.Services.Implement;
 using ASM_System.Web.Services.Interfaces;
-using Microsoft.EntityFrameworkCore;
-using ASM_System.Infrastructure;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using System.Threading.RateLimiting;
-using Microsoft.AspNetCore.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddHttpContextAccessor();
 
-// Database Context
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+// Infrastructure (DbContext, Auth/Account, User repositories & services)
+builder.Services.AddInfrastructure(builder.Configuration);
 
-// Typed HttpClient calling ASM_System.API
+// Typed HttpClients calling ASM_System.API (automatically attach logged-in user's Bearer JWT)
+builder.Services.AddTransient<ApiAuthHeaderHandler>();
 var apiBaseUrl = builder.Configuration["ApiSettings:BaseUrl"] ?? "http://localhost:5263/";
 builder.Services.AddHttpClient<ILecturerApiClient, LecturerApiClient>(client =>
 {
     client.BaseAddress = new Uri(apiBaseUrl);
     client.Timeout = TimeSpan.FromSeconds(30);
-});
-builder.Services.AddScoped<IAdminPageService, AdminPageService>();
+}).AddHttpMessageHandler<ApiAuthHeaderHandler>();
+builder.Services.AddHttpClient<IAdminApiClient, AdminApiClient>(client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+    client.Timeout = TimeSpan.FromSeconds(30);
+}).AddHttpMessageHandler<ApiAuthHeaderHandler>();
 
 // Presentation Services
 builder.Services.AddScoped<ILecturerPageService, LecturerPageService>();
-builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddScoped<IAdminPageService, AdminPageService>();
 builder.Services.AddScoped<AccountCookieEvents>();
 builder.Services.AddScoped<IAccountSessionService, AccountSessionService>();
 builder.Services.AddScoped<IEmailLinkService, EmailLinkService>();
+
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
@@ -52,7 +54,9 @@ builder.Services.AddRateLimiter(options =>
         context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions
         {
-            PermitLimit = 5, Window = TimeSpan.FromMinutes(1), QueueLimit = 0,
+            PermitLimit = 5,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0,
             AutoReplenishment = true
         }));
 });

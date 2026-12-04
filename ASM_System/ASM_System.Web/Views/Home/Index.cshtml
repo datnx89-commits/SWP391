@@ -1,4 +1,4 @@
-﻿@{
+@{
     ViewData["Title"] = "Trang chủ";
 }
 
@@ -9,5 +9,9 @@
     {
         <a asp-controller="Account" asp-action="Login" class="btn btn-primary">Đăng nhập</a>
         <a asp-controller="Account" asp-action="Register" class="btn btn-outline-primary">Đăng ký</a>
+    }
+    else
+    {
+        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-primary">Vào Dashboard</a>
     }
 </div>

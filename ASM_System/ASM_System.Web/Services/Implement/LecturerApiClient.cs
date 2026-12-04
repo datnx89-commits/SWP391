@@ -11,9 +11,7 @@ using ASM_System.Web.Services.Interfaces;
 
 namespace ASM_System.Web.Services.Implement;
 
-public class LecturerApiClient(
-    HttpClient httpClient,
-    IHttpContextAccessor httpContextAccessor) : ILecturerApiClient
+public class LecturerApiClient(HttpClient httpClient) : ILecturerApiClient
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -328,8 +326,6 @@ public class LecturerApiClient(
 
     private async Task<ApiResponse<T>> SendRequestAsync<T>(HttpRequestMessage request, CancellationToken cancellationToken)
     {
-        AttachBearerTokenIfPresent(request);
-
         try
         {
             using var response = await httpClient.SendAsync(request, cancellationToken);
@@ -387,17 +383,5 @@ public class LecturerApiClient(
             : trimmed;
 
         return ApiResponse<T>.Fail(statusCode, "MSG-SYS-01", message);
-    }
-
-    private void AttachBearerTokenIfPresent(HttpRequestMessage request)
-    {
-        var context = httpContextAccessor.HttpContext;
-        var token = context?.Request.Cookies["access_token"]
-                    ?? context?.User?.FindFirst("access_token")?.Value;
-
-        if (!string.IsNullOrWhiteSpace(token))
-        {
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        }
     }
 }

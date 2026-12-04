@@ -22,7 +22,11 @@ public class ApiResponse<T>
         };
     }
 
-    public static ApiResponse<T> Fail(int statusCode, string messageCode, string message, List<string>? errors = null)
+    public static ApiResponse<T> Fail(
+        int statusCode,
+        string messageCode,
+        string message,
+        List<string>? errors = null)
     {
         return new ApiResponse<T>
         {
