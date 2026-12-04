@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http;
 
-namespace ASM_System.Web.Models;
+namespace ASM_System.Web.Models.Profile;
 
 public sealed class ProfileModel
 {

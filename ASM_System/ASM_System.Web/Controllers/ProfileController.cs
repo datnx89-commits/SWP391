@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using ASM_System.Application.DTOs.Accounts;
 using ASM_System.Application.Interfaces.IServices;
-using ASM_System.Web.Models;
+using ASM_System.Web.Models.Profile;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

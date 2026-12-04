@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace ASM_System.Web.Models;
+namespace ASM_System.Web.Models.Profile;
 
 public sealed class ChangePasswordModel
 {

@@ -73,6 +73,7 @@ Giao diện web chính của hệ thống theo mô hình **MVC (Model - View - C
 | :--- | :--- |
 | `Controllers/` | Nhận request từ trình duyệt người dùng, gọi Service qua Interface (`IService`), xử lý `ModelState` và trả về `View(...)` hoặc `RedirectToAction(...)`. |
 | `Models/` | Chứa các ViewModel phục vụ riêng cho form và màn hình Razor View (ví dụ: `ErrorViewModel`, `LoginViewModel`). |
+| `Services/Interfaces/` và `Services/Implement/` | Chứa hợp đồng và xử lý riêng của Web như cookie đăng nhập, kiểm tra cookie và tạo liên kết email. Nghiệp vụ vẫn nằm trong Application/Infrastructure. |
 | `Views/` | Chứa các file giao diện `.cshtml` (Razor Views) và layout dùng chung trong `Views/Shared/_Layout.cshtml`. |
 | `wwwroot/` | Chứa các tài nguyên tĩnh của Frontend: CSS (`css/`), JavaScript (`js/`), Bootstrap/jQuery (`lib/`), hình ảnh, `favicon.ico`. |
 | `Program.cs` | Điểm khởi chạy của Web MVC, cấu hình pipeline (StaticAssets, Routing, Auth) và đăng ký toàn bộ **DI** (`AddDbContext`, Repositories, Services). |
@@ -210,8 +211,9 @@ ASM_System.Application/Interfaces/IServices            Hợp đồng từng serv
 ASM_System.Infrastructure/Implement/Repositories       UserRepository → AppDbContext
 ASM_System.Infrastructure/Implement/Services           Authentication, Registration,
                                                       PasswordReset, Profile, Admin và adapter
-ASM_System.Web/Controllers, Areas/Admin/Controllers     Controller nhận request → Service
-ASM_System.Web/Models/Accounts                          ViewModel và kiểm tra dữ liệu form
+ASM_System.Web/Controllers                           Controller MVC nhận request → Service
+ASM_System.Web/Models/{Account,Profile,AdminUsers}       ViewModel và kiểm tra dữ liệu form
+ASM_System.Web/Services/{Interfaces,Implement}          Xử lý cookie và URL riêng của Web
 ```
 
 Controller gọi service qua interface, service gọi repository qua interface; repository là nơi dùng

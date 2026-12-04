@@ -4,7 +4,7 @@ using ASM_System.Application.Interfaces.IRepositories;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
-namespace ASM_System.Web.Security;
+namespace ASM_System.Web.Services.Implement;
 
 public sealed class AccountCookieEvents(IUserRepository users) : CookieAuthenticationEvents
 {

@@ -1,6 +1,7 @@
 using ASM_System.Infrastructure;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using ASM_System.Web.Security;
+using ASM_System.Web.Services.Implement;
+using ASM_System.Web.Services.Interfaces;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -10,6 +11,8 @@ builder.Services.AddControllersWithViews();
 
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddScoped<AccountCookieEvents>();
+builder.Services.AddScoped<IAccountSessionService, AccountSessionService>();
+builder.Services.AddScoped<IEmailLinkService, EmailLinkService>();
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
@@ -52,8 +55,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
-app.MapControllerRoute(name: "areas", pattern: "{area:exists}/{controller=Users}/{action=Index}/{id?}");
-
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")

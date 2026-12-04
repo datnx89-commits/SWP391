@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace ASM_System.Web.Models;
+namespace ASM_System.Web.Models.Account;
 
 public sealed class EmailModel
 {
