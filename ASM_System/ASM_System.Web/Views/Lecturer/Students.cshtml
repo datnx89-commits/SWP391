@@ -1,0 +1,46 @@
+@model ASM_System.Web.Models.Lecturer.LecturerStudentListViewModel
+@{
+    Layout = "_LecturerLayout";
+    ViewData["Title"] = "Student List";
+}
+
+<!-- 1. Header & Add Students Action -->
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <span class="ams-role-badge">Lecturer</span>
+        <h1 class="h3 fw-bold mb-1">Student List</h1>
+        <p class="text-muted mb-0">Search, filter, import from Excel, and manage enrolled students in your classes.</p>
+    </div>
+
+    <div>
+        <a asp-action="AddStudents"
+           asp-route-classId="@Model.Filter.ClassId"
+           class="btn btn-primary btn-sm">Add Students</a>
+    </div>
+</div>
+
+<!-- 2. Alerts -->
+@if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
+{
+    <div class="alert alert-success" role="alert">@Model.SuccessMessage</div>
+}
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+}
+else if (!string.IsNullOrWhiteSpace(Model.InfoMessage))
+{
+    <div class="alert alert-info" role="alert">@Model.InfoMessage</div>
+}
+
+<!-- 3. Import Enrollments from Excel -->
+<partial name="Partials/_StudentImportCard" model="Model" />
+
+<!-- 4. Search & Filter Bar -->
+<partial name="Partials/_StudentFilterBar" model="Model" />
+
+<!-- 5. Student Table & Pagination -->
+<div class="ams-card">
+    <partial name="Partials/_StudentTable" model="Model" />
+    <partial name="Partials/_StudentPagination" model="Model" />
+</div>

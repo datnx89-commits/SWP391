@@ -115,6 +115,8 @@ public class CurrentUserService(
         }
 
         if (!currentUserId.HasValue || currentUserId.Value <= 0)
+        var currentUserId = GetCurrentUserId();
+        if (!currentUserId.HasValue)
         {
             return UserAccessResult.Denied(
                 StatusCodes.Status401Unauthorized,

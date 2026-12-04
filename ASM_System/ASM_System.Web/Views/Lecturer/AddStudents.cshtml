@@ -1,0 +1,187 @@
+@model ASM_System.Web.Models.Lecturer.LecturerAddStudentsViewModel
+@{
+    Layout = "_LecturerLayout";
+    ViewData["Title"] = "Add Students to Class";
+}
+
+<!-- 1. Header -->
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <span class="ams-role-badge">Lecturer</span>
+        <h1 class="h3 fw-bold mb-1">Add Students to Class</h1>
+        <p class="text-muted mb-0">Select active students to enroll in one of your assigned classes.</p>
+    </div>
+
+    <a asp-action="Students"
+       asp-route-classId="@Model.ClassId"
+       class="btn btn-outline-secondary btn-sm">Back to Student List</a>
+</div>
+
+<!-- 2. Alerts -->
+@if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
+{
+    <div class="alert alert-success" role="alert">@Model.SuccessMessage</div>
+}
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+}
+else if (!string.IsNullOrWhiteSpace(Model.InfoMessage))
+{
+    <div class="alert alert-info" role="alert">@Model.InfoMessage</div>
+}
+
+<!-- 3. Class & Search Filter -->
+<div class="ams-card mb-4">
+    <form method="get" asp-action="AddStudents" class="row g-3 align-items-end">
+        <div class="col-md-5">
+            <label for="classId" class="form-label small fw-semibold">Class</label>
+            <select id="classId"
+                    name="classId"
+                    class="form-select"
+                    onchange="this.form.submit()">
+                @foreach (var item in Model.Classes)
+                {
+                    <option value="@item.ClassId"
+                            selected="@(Model.ClassId == item.ClassId)">
+                        @item.ClassCode — @item.SubjectName
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-5">
+            <label for="keyword" class="form-label small fw-semibold">Search Available Students</label>
+            <input id="keyword"
+                   name="keyword"
+                   type="text"
+                   maxlength="100"
+                   class="form-control"
+                   value="@Model.Keyword"
+                   placeholder="Name, username, or email" />
+        </div>
+
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-outline-primary flex-grow-1">Search</button>
+        </div>
+    </form>
+
+    @if (Model.ClassId.HasValue && Model.ClassId.Value > 0 && Model.MaxStudents > 0)
+    {
+        <div class="row g-3 mt-2 pt-3 border-top">
+            <div class="col-sm-4">
+                <div class="small text-muted">Current Enrolled / Max</div>
+                <div class="fw-bold fs-5">@Model.CurrentEnrolledCount / @Model.MaxStudents</div>
+            </div>
+            <div class="col-sm-4">
+                <div class="small text-muted">Available Seats</div>
+                <div class="fw-bold fs-5">@Model.AvailableSeats</div>
+            </div>
+            <div class="col-sm-4">
+                <div class="small text-muted">Available Students</div>
+                <div class="fw-bold fs-5">@Model.AvailableCount</div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- 4. Selection & Submit Form -->
+@if (Model.ClassId.HasValue && Model.ClassId.Value > 0)
+{
+    <div class="ams-card">
+        <form method="post" asp-action="AddStudents">
+            <input type="hidden" name="classId" value="@Model.ClassId" />
+            <input type="hidden" name="keyword" value="@Model.Keyword" />
+
+            <div class="row g-3 align-items-end mb-3">
+                <div class="col-md-4">
+                    <label for="enrollmentStatus" class="form-label small fw-semibold">Enrollment Status</label>
+                    <select id="enrollmentStatus" name="enrollmentStatus" class="form-select">
+                        <option value="ENROLLED" selected="@(Model.EnrollmentStatus == "ENROLLED")">ENROLLED</option>
+                        <option value="COMPLETED" selected="@(Model.EnrollmentStatus == "COMPLETED")">COMPLETED</option>
+                        <option value="DROPPED" selected="@(Model.EnrollmentStatus == "DROPPED")">DROPPED</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="form-check mb-2">
+                        <input id="selectAllStudents" type="checkbox" class="form-check-input" />
+                        <label for="selectAllStudents" class="form-check-label small fw-semibold">
+                            Select All Visible (<span id="selectedStudentCount">0</span> selected)
+                        </label>
+                    </div>
+                </div>
+
+                <div class="col-md-4 text-md-end">
+                    <button type="submit"
+                            class="btn btn-primary"
+                            disabled="@(Model.Students.Count == 0)">
+                        Add Selected Students
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 44px;"></th>
+                            <th>STUDENT</th>
+                            <th>USERNAME</th>
+                            <th>EMAIL</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Students.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-muted">No available students to display.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var student in Model.Students)
+                            {
+                                <tr>
+                                    <td>
+                                        <input type="checkbox"
+                                               name="studentIds"
+                                               value="@student.StudentId"
+                                               class="form-check-input js-student-checkbox" />
+                                    </td>
+                                    <td class="fw-semibold">@student.FullName</td>
+                                    <td class="text-muted">@student.Username</td>
+                                    <td>@student.Email</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </form>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            const selectAll = document.getElementById('selectAllStudents');
+            const counter = document.getElementById('selectedStudentCount');
+            const boxes = Array.from(document.querySelectorAll('.js-student-checkbox'));
+            if (!selectAll || !counter) return;
+
+            function refreshCount() {
+                const checked = boxes.filter(b => b.checked).length;
+                counter.textContent = String(checked);
+                selectAll.checked = boxes.length > 0 && checked === boxes.length;
+            }
+
+            selectAll.addEventListener('change', function () {
+                boxes.forEach(b => { b.checked = selectAll.checked; });
+                refreshCount();
+            });
+
+            boxes.forEach(b => b.addEventListener('change', refreshCount));
+        })();
+    </script>
+}

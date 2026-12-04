@@ -1,0 +1,37 @@
+@model ASM_System.Web.Models.Lecturer.LecturerClassDetailViewModel
+
+<div class="ams-card mb-4">
+    <h2 class="h5 fw-bold mb-3">Class Information</h2>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label small fw-semibold text-muted">Class Code</label>
+            <input type="text" class="form-control bg-light" value="@Model.ClassCode" readonly />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label small fw-semibold text-muted">Subject</label>
+            <input type="text" class="form-control bg-light" value="@Model.SubjectName" readonly />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label small fw-semibold text-muted">Semester</label>
+            <input type="text" class="form-control bg-light" value="@Model.SemesterName" readonly />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label small fw-semibold text-muted">Lecturer</label>
+            <input type="text" class="form-control bg-light" value="@Model.LecturerName" readonly />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label small fw-semibold text-muted">Created At</label>
+            <input type="text" class="form-control bg-light" value="@Model.CreatedAtText" readonly />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label small fw-semibold text-muted">Updated At</label>
+            <input type="text" class="form-control bg-light" value="@Model.UpdatedAtText" readonly />
+        </div>
+    </div>
+</div>

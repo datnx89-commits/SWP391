@@ -1,0 +1,62 @@
+@model ASM_System.Web.Models.Lecturer.LecturerAssignmentListViewModel
+
+<div class="ams-card mb-4">
+    <form method="get" asp-action="Assignments" class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label for="classId" class="form-label small fw-semibold">Class</label>
+            <select id="classId" name="classId" class="form-select">
+                <option value="">All Classes</option>
+                @foreach (var item in Model.Classes)
+                {
+                    <option value="@item.ClassId" selected="@(Model.Filter.ClassId == item.ClassId)">
+                        @item.ClassCode — @item.SubjectName
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label for="status" class="form-label small fw-semibold">Status</label>
+            <select id="status" name="status" class="form-select">
+                <option value="">All</option>
+                <option value="DRAFT" selected="@(string.Equals(Model.Filter.Status, "DRAFT", StringComparison.OrdinalIgnoreCase))">DRAFT</option>
+                <option value="OPEN" selected="@(string.Equals(Model.Filter.Status, "OPEN", StringComparison.OrdinalIgnoreCase))">OPEN</option>
+                <option value="CLOSED" selected="@(string.Equals(Model.Filter.Status, "CLOSED", StringComparison.OrdinalIgnoreCase))">CLOSED</option>
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label for="keyword" class="form-label small fw-semibold">Search</label>
+            <input id="keyword"
+                   name="keyword"
+                   type="text"
+                   maxlength="100"
+                   class="form-control"
+                   value="@Model.Filter.Keyword"
+                   placeholder="Template title or class code" />
+        </div>
+
+        <div class="col-md-2">
+            <label for="dueFrom" class="form-label small fw-semibold">Due From</label>
+            <input id="dueFrom"
+                   name="dueFrom"
+                   type="datetime-local"
+                   class="form-control"
+                   value="@(Model.Filter.DueFrom?.ToString("yyyy-MM-ddTHH:mm"))" />
+        </div>
+
+        <div class="col-md-2">
+            <label for="dueTo" class="form-label small fw-semibold">Due To</label>
+            <input id="dueTo"
+                   name="dueTo"
+                   type="datetime-local"
+                   class="form-control"
+                   value="@(Model.Filter.DueTo?.ToString("yyyy-MM-ddTHH:mm"))" />
+        </div>
+
+        <div class="col-12 d-flex justify-content-end gap-2">
+            <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+            <a asp-action="Assignments" class="btn btn-outline-secondary btn-sm">Reset</a>
+        </div>
+    </form>
+</div>
