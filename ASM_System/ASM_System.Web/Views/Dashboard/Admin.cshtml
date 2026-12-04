@@ -1,0 +1,14 @@
+@model ASM_System.Application.DTOs.Accounts.AdminStats
+@{ ViewData["Title"] = "Admin Dashboard"; }
+<h1>Quản trị hệ thống</h1>
+<div class="row mb-4">
+    <div class="col-md-4"><div class="card card-body">Tổng tài khoản: <strong>@Model.Users</strong></div></div>
+    <div class="col-md-4"><div class="card card-body">Đang hoạt động: <strong>@Model.ActiveUsers</strong></div></div>
+    <div class="col-md-4"><div class="card card-body">Chờ xác thực: <strong>@Model.PendingUsers</strong></div></div>
+</div>
+<div class="row mb-4">
+    <div class="col-md-4"><div class="card card-body">Lớp học: <strong>@Model.Classes</strong></div></div>
+    <div class="col-md-4"><div class="card card-body">Bài tập: <strong>@Model.Assignments</strong></div></div>
+    <div class="col-md-4"><div class="card card-body">Nhóm: <strong>@Model.Groups</strong></div></div>
+</div>
+<a asp-area="" asp-controller="AdminUsers" asp-action="Index" class="btn btn-primary">Quản lý người dùng</a>

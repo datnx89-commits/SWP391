@@ -1,0 +1,17 @@
+@model ProfileModel
+@{ ViewData["Title"] = "Hồ sơ"; }
+<h1>Hồ sơ cá nhân</h1>
+@if (!string.IsNullOrWhiteSpace(Model.AvatarUrl))
+{
+    <img src="@Model.AvatarUrl" alt="Ảnh đại diện" width="120" height="120" class="rounded-circle object-fit-cover mb-3" />
+}
+<form asp-action="Index" method="post" enctype="multipart/form-data" class="col-md-6">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3"><label asp-for="FullName"></label><input asp-for="FullName" class="form-control" /><span asp-validation-for="FullName" class="text-danger"></span></div>
+    <div class="mb-3"><label asp-for="Phone"></label><input asp-for="Phone" class="form-control" /><span asp-validation-for="Phone" class="text-danger"></span></div>
+    <div class="mb-3"><label asp-for="Address"></label><input asp-for="Address" class="form-control" /><span asp-validation-for="Address" class="text-danger"></span></div>
+    <div class="mb-3"><label asp-for="Bio"></label><textarea asp-for="Bio" class="form-control"></textarea><span asp-validation-for="Bio" class="text-danger"></span></div>
+    <div class="mb-3"><label asp-for="AvatarFile"></label><input asp-for="AvatarFile" type="file" accept="image/jpeg,image/png,image/webp" class="form-control" /><span asp-validation-for="AvatarFile" class="text-danger"></span></div>
+    <button class="btn btn-primary" type="submit">Lưu hồ sơ</button>
+    <a asp-action="ChangePassword" class="btn btn-link">Đổi mật khẩu</a>
+</form>

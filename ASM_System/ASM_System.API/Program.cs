@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
+using ASM_System.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -72,6 +73,7 @@ builder.Services.AddScoped<ILecturerClassService, LecturerClassService>();
 builder.Services.AddScoped<ILecturerStudentService, LecturerStudentService>();
 builder.Services.AddScoped<ILecturerAssignmentService, LecturerAssignmentService>();
 builder.Services.AddScoped<ILecturerGroupService, LecturerGroupService>();
+builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 

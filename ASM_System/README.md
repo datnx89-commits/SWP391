@@ -73,6 +73,7 @@ Giao diện web chính của hệ thống theo mô hình **MVC (Model - View - C
 | :--- | :--- |
 | `Controllers/` | Nhận request từ trình duyệt người dùng, gọi Service qua Interface (`IService`), xử lý `ModelState` và trả về `View(...)` hoặc `RedirectToAction(...)`. |
 | `Models/` | Chứa các ViewModel phục vụ riêng cho form và màn hình Razor View (ví dụ: `ErrorViewModel`, `LoginViewModel`). |
+| `Services/Interfaces/` và `Services/Implement/` | Chứa hợp đồng và xử lý riêng của Web như cookie đăng nhập, kiểm tra cookie và tạo liên kết email. Nghiệp vụ vẫn nằm trong Application/Infrastructure. |
 | `Views/` | Chứa các file giao diện `.cshtml` (Razor Views) và layout dùng chung trong `Views/Shared/_Layout.cshtml`. |
 | `wwwroot/` | Chứa các tài nguyên tĩnh của Frontend: CSS (`css/`), JavaScript (`js/`), Bootstrap/jQuery (`lib/`), hình ảnh, `favicon.ico`. |
 | `Program.cs` | Điểm khởi chạy của Web MVC, cấu hình pipeline (StaticAssets, Routing, Auth) và đăng ký toàn bộ **DI** (`AddDbContext`, Repositories, Services). |
@@ -197,3 +198,55 @@ dotnet run --project ASM_System.Web
 cd d:\SWP\Source\ASM_System
 dotnet ef dbcontext scaffold "Name=ConnectionStrings:DefaultConnection" Microsoft.EntityFrameworkCore.SqlServer --project ASM_System.Infrastructure --startup-project ASM_System.Web --context AppDbContext --context-dir DbContext --output-dir ..\ASM_System.Domain\Entities --context-namespace ASM_System.Infrastructure.DbContext --namespace ASM_System.Domain.Entities --no-onconfiguring --force
 ```
+
+## 5. Authentication, hồ sơ và quản lý User
+
+Các luồng UC-01/02/03/06/07/08/09/10/11/12/13 đã có trong `ASM_System.Web`.
+Module User/Auth tuân theo cấu trúc chung của nhóm, mỗi class/interface/record ở một file riêng:
+
+```text
+ASM_System.Application/DTOs/{Accounts,Common}          Request/response DTO
+ASM_System.Application/Interfaces/IRepositories        IUserRepository
+ASM_System.Application/Interfaces/IServices            Hợp đồng từng service
+ASM_System.Infrastructure/Implement/Repositories       UserRepository → AppDbContext
+ASM_System.Infrastructure/Implement/Services           Authentication, Registration,
+                                                      PasswordReset, Profile, Admin và adapter
+ASM_System.Web/Controllers                           Controller MVC nhận request → Service
+ASM_System.Web/Models/{Account,Profile,AdminUsers}       ViewModel và kiểm tra dữ liệu form
+ASM_System.Web/Services/{Interfaces,Implement}          Xử lý cookie và URL riêng của Web
+```
+
+Controller gọi service qua interface, service gọi repository qua interface; repository là nơi dùng
+`AppDbContext`. Dịch vụ gửi email, băm mật khẩu, token và lưu ảnh được tách riêng. Admin dùng vai
+trò `ROLE_ADMINISTRATOR`.
+
+```powershell
+cd 'D:\KY 8\SWP\Project\ASM_System'
+dotnet build ASM_System.sln
+dotnet run --project ASM_System.Web --launch-profile http
+```
+
+Mở `http://localhost:5132/Account/Login`. Connection string có thể ghi đè bằng biến môi trường
+`ConnectionStrings__DefaultConnection` để dùng database `AMS_Development` trên máy thay vì database online.
+Không đưa mật khẩu database hoặc SMTP vào Git.
+
+Để đăng ký/xác thực email và đặt lại mật khẩu hoạt động, cấu hình `Email:Smtp:Host`,
+`Email:Smtp:Port` (mặc định 587), `Email:Smtp:From`, `Email:Smtp:Username`,
+`Email:Smtp:Password` bằng environment variables (`Email__Smtp__Host`, ...)
+hoặc .NET User Secrets. Nếu chưa có SMTP, đăng ký trả thông báo cấu hình thiếu.
+Trang `/Account/ResendVerification` cho phép gửi lại liên kết khi lần gửi đầu thất bại.
+Khi chạy Development với User Secrets, `ConnectionStrings:DefaultConnection` có thể trỏ
+vào `AMS_Development` cục bộ; hãy kiểm tra database đích trước khi đăng ký thử.
+`App:PublicBaseUrl` quyết định tên miền trong email xác thực và đặt lại mật khẩu. Development
+mặc định dùng `http://localhost:5132`; khi triển khai phải đặt URL HTTPS công khai trong cấu hình.
+Không lấy URL từ `Host` của request. Ảnh đại diện được lưu tại `wwwroot/uploads/avatars` (tối đa
+2 MB, JPEG/PNG/WebP); khi triển khai cần lưu bền vững thư mục này.
+
+Sau đăng nhập, `DashboardController` chuyển Admin đến dashboard quản trị, các vai trò khác đến
+dashboard riêng. Màn hình dashboard của Lecturer, Subject Manager và Student hiện là trang nền
+để các nhóm chức năng tương ứng bổ sung nội dung. Cookie đăng nhập bị thu hồi khi trạng thái,
+vai trò hoặc mật khẩu của tài khoản thay đổi.
+
+Script seed SQL Server hiện lưu `REPLACE_WITH_JAVA_PASSWORD_HASH` cho các user mẫu;
+đây không phải hash hợp lệ của ứng dụng .NET. Cần tạo/reset mật khẩu bằng `PasswordService`
+trên database phát triển trước khi thử đăng nhập. Không chạy seed lại trên database online.

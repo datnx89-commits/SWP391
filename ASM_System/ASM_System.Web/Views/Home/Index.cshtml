@@ -1,15 +1,13 @@
-@{
-    ViewData["Title"] = "Home Page";
+﻿@{
+    ViewData["Title"] = "Trang chủ";
 }
 
-<div class="text-center py-5">
-    <h1 class="display-5 fw-bold mb-3">Assignment Management System (AMS)</h1>
-    <p class="text-muted mb-4">Quick access to implemented modules.</p>
-    <div class="d-flex flex-wrap justify-content-center gap-3">
-        <a class="btn btn-primary" asp-controller="Lecturer" asp-action="Dashboard">Lecturer Dashboard</a>
-        <a class="btn btn-outline-primary" asp-controller="Lecturer" asp-action="Classes">My Classes</a>
-        <a class="btn btn-outline-primary" asp-controller="Lecturer" asp-action="Students">Students</a>
-        <a class="btn btn-outline-primary" asp-controller="Lecturer" asp-action="Assignments">Assignments</a>
-        <a class="btn btn-outline-primary" asp-controller="Lecturer" asp-action="Groups">Groups</a>
-    </div>
+<div class="text-center">
+    <h1 class="display-4">Assignment Management System</h1>
+    <p>Quản lý bài tập và tài khoản người dùng.</p>
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+        <a asp-controller="Account" asp-action="Login" class="btn btn-primary">Đăng nhập</a>
+        <a asp-controller="Account" asp-action="Register" class="btn btn-outline-primary">Đăng ký</a>
+    }
 </div>
