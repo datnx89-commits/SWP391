@@ -7,34 +7,27 @@ using ASM_System.Infrastructure;
 using ASM_System.Infrastructure.DbContext;
 using ASM_System.Infrastructure.Implement.Repositories;
 using ASM_System.Infrastructure.Implement.Services;
-using Microsoft.EntityFrameworkCore;
-using ASM_System.Infrastructure.Implement.Repositories;
-using ASM_System.Infrastructure.Implement.Services;
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers()
+builder.Services.AddControllers(options =>
+    {
+        options.Filters.Add<LecturerModelStateValidationFilter>();
+    })
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
     })
     .ConfigureApiBehaviorOptions(options =>
     {
+        // Let services validate inputs and return SRS-compliant MSG-* payloads (LecturerModelStateValidationFilter handles Lecturer binding errors).
         options.SuppressModelStateInvalidFilter = true;
     });
-builder.Services.AddControllers(options =>
-{
-    options.Filters.Add<LecturerModelStateValidationFilter>();
-}).ConfigureApiBehaviorOptions(options =>
-{
-    // Let services validate inputs and return SRS-compliant MSG-* payloads (LecturerModelStateValidationFilter handles Lecturer binding errors).
-    options.SuppressModelStateInvalidFilter = true;
-});
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
@@ -64,8 +57,6 @@ builder.Services.AddSwaggerGen(options =>
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddExceptionHandler<ExceptionToApiResponseHandler>();
-
-// Infrastructure (includes AppDbContext, Auth/User/Profile repositories & services)
 builder.Services.AddAuthentication("Bearer")
     .AddScheme<AuthenticationSchemeOptions, BearerJwtAuthenticationHandler>("Bearer", null);
 builder.Services.AddAuthorization();
@@ -75,7 +66,7 @@ builder.Services.AddInfrastructure(builder.Configuration);
 
 // Common Services
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
-builder.Services.AddSingleton<IClock, SystemClock>();
+builder.Services.AddSingleton<IClock, ASM_System.Infrastructure.Implement.Services.SystemClock>();
 builder.Services.AddSingleton<IFileStorage, DiskFileStorage>();
 
 // Admin Module Repositories & Services (AnLN)
@@ -111,42 +102,6 @@ await using (var scope = app.Services.CreateAsyncScope())
 }
 
 app.UseExceptionHandler(_ => { });
-var app = builder.Build();
-
-app.UseExceptionHandler(errorApp =>
-{
-    errorApp.Run(async context =>
-    {
-        var feature = context.Features.Get<IExceptionHandlerFeature>();
-        var exception = feature?.Error;
-
-        if (exception is not null)
-        {
-            var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
-            logger.LogError(exception, "Unhandled exception on {Method} {Path}", context.Request.Method, context.Request.Path);
-        }
-
-        context.Response.StatusCode = StatusCodes.Status500InternalServerError;
-
-        if (context.Request.Path.StartsWithSegments("/api/v1/lecturer"))
-        {
-            var message = exception?.InnerException?.Message
-                ?? exception?.Message
-                ?? "An unexpected error occurred.";
-
-            context.Response.ContentType = "text/plain; charset=utf-8";
-            await context.Response.WriteAsync(message);
-            return;
-        }
-
-        context.Response.ContentType = "application/json";
-        await context.Response.WriteAsJsonAsync(
-            ApiResponse<object?>.Fail(
-                StatusCodes.Status500InternalServerError,
-                "MSG-SYS-01",
-                "An unexpected error occurred. Please try again later."));
-    });
-});
 
 if (app.Environment.IsDevelopment())
 {
@@ -167,11 +122,14 @@ app.MapControllers();
 app.Run();
 
 public partial class Program;
+
 internal sealed class LecturerModelStateValidationFilter : IActionFilter
 {
     public void OnActionExecuting(ActionExecutingContext context)
     {
-        if (!context.HttpContext.Request.Path.StartsWithSegments("/api/v1/lecturer")
+        var path = context.HttpContext.Request.Path;
+        if (!path.StartsWithSegments("/api/v1/lecturer")
+            || path.StartsWithSegments("/api/v1/lecturer/submissions")
             || context.ModelState.IsValid)
         {
             return;
