@@ -1,8 +1,13 @@
+using System.Text.Json.Serialization;
+using ASM_System.API.Handlers;
 using ASM_System.API.Services;
-using ASM_System.Application.DTOs.Common;
 using ASM_System.Application.Interfaces.IRepositories;
 using ASM_System.Application.Interfaces.IServices;
 using ASM_System.Infrastructure;
+using ASM_System.Infrastructure.DbContext;
+using ASM_System.Infrastructure.Implement.Repositories;
+using ASM_System.Infrastructure.Implement.Services;
+using Microsoft.EntityFrameworkCore;
 using ASM_System.Infrastructure.Implement.Repositories;
 using ASM_System.Infrastructure.Implement.Services;
 using Microsoft.AspNetCore.Authentication;
@@ -13,6 +18,15 @@ using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    })
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        options.SuppressModelStateInvalidFilter = true;
+    });
 builder.Services.AddControllers(options =>
 {
     options.Filters.Add<LecturerModelStateValidationFilter>();
@@ -47,7 +61,11 @@ builder.Services.AddSwaggerGen(options =>
         [new OpenApiSecuritySchemeReference("Bearer", document)] = []
     });
 });
+
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddExceptionHandler<ExceptionToApiResponseHandler>();
+
+// Infrastructure (includes AppDbContext, Auth/User/Profile repositories & services)
 builder.Services.AddAuthentication("Bearer")
     .AddScheme<AuthenticationSchemeOptions, BearerJwtAuthenticationHandler>("Bearer", null);
 builder.Services.AddAuthorization();
@@ -57,6 +75,8 @@ builder.Services.AddInfrastructure(builder.Configuration);
 
 // Common Services
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+builder.Services.AddSingleton<IClock, SystemClock>();
+builder.Services.AddSingleton<IFileStorage, DiskFileStorage>();
 
 // Admin Module Repositories & Services (AnLN)
 builder.Services.AddScoped<IAdminSettingRepository, AdminSettingRepository>();
@@ -77,6 +97,20 @@ builder.Services.AddScoped<ILecturerStudentService, LecturerStudentService>();
 builder.Services.AddScoped<ILecturerAssignmentService, LecturerAssignmentService>();
 builder.Services.AddScoped<ILecturerGroupService, LecturerGroupService>();
 
+// Submission, Grading & Peer Evaluation Services (DatNX)
+builder.Services.AddScoped<ISubmissionService, SubmissionService>();
+builder.Services.AddScoped<IPeerVoteService, PeerVoteService>();
+
+var app = builder.Build();
+
+await using (var scope = app.Services.CreateAsyncScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    if (db.Database.IsRelational())
+        await db.Database.MigrateAsync();
+}
+
+app.UseExceptionHandler(_ => { });
 var app = builder.Build();
 
 app.UseExceptionHandler(errorApp =>
@@ -132,6 +166,7 @@ app.MapControllers();
 
 app.Run();
 
+public partial class Program;
 internal sealed class LecturerModelStateValidationFilter : IActionFilter
 {
     public void OnActionExecuting(ActionExecutingContext context)
