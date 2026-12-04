@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace ASM_System.Application.Accounts;
+namespace ASM_System.Application.Common;
 
 public static class AccountCredentialVersion
 {

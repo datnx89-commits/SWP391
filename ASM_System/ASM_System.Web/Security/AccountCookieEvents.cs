@@ -1,5 +1,6 @@
 using System.Security.Claims;
-using ASM_System.Application.Accounts;
+using ASM_System.Application.Common;
+using ASM_System.Application.Interfaces.IRepositories;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 

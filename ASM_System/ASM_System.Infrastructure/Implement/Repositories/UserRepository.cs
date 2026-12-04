@@ -1,10 +1,11 @@
-using ASM_System.Application.Accounts;
+using ASM_System.Application.DTOs.Accounts;
+using ASM_System.Application.Interfaces.IRepositories;
 using ASM_System.Domain.Entities;
 using ASM_System.Infrastructure.DbContext;
 using Microsoft.EntityFrameworkCore;
 using Task = System.Threading.Tasks.Task;
 
-namespace ASM_System.Infrastructure.Accounts;
+namespace ASM_System.Infrastructure.Implement.Repositories;
 
 public sealed class UserRepository(AppDbContext db) : IUserRepository
 {

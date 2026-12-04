@@ -1,8 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
-using ASM_System.Application.Accounts;
+using ASM_System.Application.Interfaces.IServices;
 
-namespace ASM_System.Infrastructure.Accounts;
+namespace ASM_System.Infrastructure.Implement.Services;
 
 public sealed class AccountTokenService : IAccountTokenService
 {

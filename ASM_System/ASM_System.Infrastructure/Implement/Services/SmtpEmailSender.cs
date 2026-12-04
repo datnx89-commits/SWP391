@@ -1,9 +1,9 @@
 using System.Net;
 using System.Net.Mail;
-using ASM_System.Application.Accounts;
+using ASM_System.Application.Interfaces.IServices;
 using Microsoft.Extensions.Configuration;
 
-namespace ASM_System.Infrastructure.Accounts;
+namespace ASM_System.Infrastructure.Implement.Services;
 
 public sealed class SmtpEmailSender(IConfiguration configuration) : IEmailSender
 {

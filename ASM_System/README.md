@@ -201,9 +201,22 @@ dotnet ef dbcontext scaffold "Name=ConnectionStrings:DefaultConnection" Microsof
 ## 5. Authentication, hồ sơ và quản lý User
 
 Các luồng UC-01/02/03/06/07/08/09/10/11/12/13 đã có trong `ASM_System.Web`.
-Business logic và contract ở `ASM_System.Application/Accounts`; truy cập SQL Server, băm mật khẩu,
-token, lưu ảnh và SMTP ở `ASM_System.Infrastructure/Accounts`. Các ví dụ `ClassService` ở trên
-là ví dụ kiến trúc, chưa phải code của các use case này. Admin dùng vai trò `ROLE_ADMINISTRATOR`.
+Module User/Auth tuân theo cấu trúc chung của nhóm, mỗi class/interface/record ở một file riêng:
+
+```text
+ASM_System.Application/DTOs/{Accounts,Common}          Request/response DTO
+ASM_System.Application/Interfaces/IRepositories        IUserRepository
+ASM_System.Application/Interfaces/IServices            Hợp đồng từng service
+ASM_System.Infrastructure/Implement/Repositories       UserRepository → AppDbContext
+ASM_System.Infrastructure/Implement/Services           Authentication, Registration,
+                                                      PasswordReset, Profile, Admin và adapter
+ASM_System.Web/Controllers, Areas/Admin/Controllers     Controller nhận request → Service
+ASM_System.Web/Models/Accounts                          ViewModel và kiểm tra dữ liệu form
+```
+
+Controller gọi service qua interface, service gọi repository qua interface; repository là nơi dùng
+`AppDbContext`. Dịch vụ gửi email, băm mật khẩu, token và lưu ảnh được tách riêng. Admin dùng vai
+trò `ROLE_ADMINISTRATOR`.
 
 ```powershell
 cd 'D:\KY 8\SWP\Project\ASM_System'

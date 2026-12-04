@@ -1,7 +1,8 @@
-using ASM_System.Application.Accounts;
+using ASM_System.Application.DTOs.Common;
+using ASM_System.Application.Interfaces.IServices;
 using Microsoft.AspNetCore.Hosting;
 
-namespace ASM_System.Infrastructure.Accounts;
+namespace ASM_System.Infrastructure.Implement.Services;
 
 public sealed class LocalAvatarStorage(IWebHostEnvironment environment) : IAvatarStorage
 {

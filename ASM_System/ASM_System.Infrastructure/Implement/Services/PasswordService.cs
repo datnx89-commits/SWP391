@@ -1,8 +1,8 @@
-using ASM_System.Application.Accounts;
+using ASM_System.Application.Interfaces.IServices;
 using ASM_System.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 
-namespace ASM_System.Infrastructure.Accounts;
+namespace ASM_System.Infrastructure.Implement.Services;
 
 public sealed class PasswordService : IPasswordService
 {

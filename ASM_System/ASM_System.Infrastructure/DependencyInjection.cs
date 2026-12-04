@@ -1,6 +1,8 @@
-using ASM_System.Application.Accounts;
-using ASM_System.Infrastructure.Accounts;
+using ASM_System.Application.Interfaces.IRepositories;
+using ASM_System.Application.Interfaces.IServices;
 using ASM_System.Infrastructure.DbContext;
+using ASM_System.Infrastructure.Implement.Repositories;
+using ASM_System.Infrastructure.Implement.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -18,7 +20,10 @@ public static class DependencyInjection
         services.AddSingleton<IAccountTokenService, AccountTokenService>();
         services.AddScoped<IEmailSender, SmtpEmailSender>();
         services.AddScoped<IAvatarStorage, LocalAvatarStorage>();
-        services.AddScoped<IAccountService, AccountService>();
+        services.AddScoped<IAccountAuthenticationService, AccountAuthenticationService>();
+        services.AddScoped<IRegistrationService, RegistrationService>();
+        services.AddScoped<IPasswordResetService, PasswordResetService>();
+        services.AddScoped<IProfileService, ProfileService>();
         services.AddScoped<IAdminUserService, AdminUserService>();
         return services;
     }

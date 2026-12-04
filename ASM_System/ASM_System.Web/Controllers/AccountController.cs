@@ -1,5 +1,6 @@
 using System.Security.Claims;
-using ASM_System.Application.Accounts;
+using ASM_System.Application.DTOs.Accounts;
+using ASM_System.Application.Interfaces.IServices;
 using ASM_System.Web.Models;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -9,7 +10,9 @@ using Microsoft.AspNetCore.RateLimiting;
 
 namespace ASM_System.Web.Controllers;
 
-public sealed class AccountController(IAccountService accounts, IConfiguration configuration,
+public sealed class AccountController(IAccountAuthenticationService authentication,
+    IRegistrationService registration, IPasswordResetService passwordReset,
+    IConfiguration configuration,
     IWebHostEnvironment environment) : Controller
 {
     private string? EmailActionUrl(string action)
@@ -31,7 +34,7 @@ public sealed class AccountController(IAccountService accounts, IConfiguration c
     public async Task<IActionResult> Login(LoginModel model, string? returnUrl = null)
     {
         if (!ModelState.IsValid) return View(model);
-        var result = await accounts.LoginAsync(model.Identifier, model.Password);
+        var result = await authentication.LoginAsync(model.Identifier, model.Password);
         if (!result.Success) { ModelState.AddModelError("", result.Error!); return View(model); }
         var user = result.Value!.User;
         var claims = new List<Claim> { new(ClaimTypes.NameIdentifier, user.Id.ToString()),
@@ -61,7 +64,7 @@ public sealed class AccountController(IAccountService accounts, IConfiguration c
         if (!ModelState.IsValid) return View(model);
         var url = EmailActionUrl(nameof(VerifyEmail));
         if (url is null) { ModelState.AddModelError("", "Chưa cấu hình App:PublicBaseUrl hợp lệ."); return View(model); }
-        var result = await accounts.ResendVerificationAsync(model.Email, url);
+        var result = await registration.ResendVerificationAsync(model.Email, url);
         if (!result.Success) { ModelState.AddModelError("", result.Error!); return View(model); }
         TempData["Message"] = "Nếu tài khoản đang chờ xác thực, email mới đã được gửi.";
         return RedirectToAction(nameof(Login));
@@ -73,7 +76,7 @@ public sealed class AccountController(IAccountService accounts, IConfiguration c
         if (!ModelState.IsValid) return View(model);
         var url = EmailActionUrl(nameof(VerifyEmail));
         if (url is null) { ModelState.AddModelError("", "Chưa cấu hình App:PublicBaseUrl hợp lệ."); return View(model); }
-        var result = await accounts.RegisterAsync(new RegisterRequest(model.Username, model.Email, model.Password, model.FullName), url);
+        var result = await registration.RegisterAsync(new RegisterRequest(model.Username, model.Email, model.Password, model.FullName), url);
         if (!result.Success) { ModelState.AddModelError("", result.Error!); return View(model); }
         TempData["Message"] = "Tài khoản đã được tạo. Hãy kiểm tra email để xác thực.";
         return RedirectToAction(nameof(Login));
@@ -82,7 +85,7 @@ public sealed class AccountController(IAccountService accounts, IConfiguration c
     [AllowAnonymous, HttpGet]
     public async Task<IActionResult> VerifyEmail(string token)
     {
-        var result = await accounts.VerifyEmailAsync(token);
+        var result = await registration.VerifyEmailAsync(token);
         TempData["Message"] = result.Success ? "Email đã được xác thực. Bạn có thể đăng nhập." : result.Error;
         return RedirectToAction(nameof(Login));
     }
@@ -95,7 +98,7 @@ public sealed class AccountController(IAccountService accounts, IConfiguration c
         if (!ModelState.IsValid) return View(model);
         var url = EmailActionUrl(nameof(ResetPassword));
         if (url is null) { ModelState.AddModelError("", "Chưa cấu hình App:PublicBaseUrl hợp lệ."); return View(model); }
-        var result = await accounts.RequestPasswordResetAsync(model.Email, url);
+        var result = await passwordReset.RequestPasswordResetAsync(model.Email, url);
         if (!result.Success) { ModelState.AddModelError("", result.Error!); return View(model); }
         TempData["Message"] = "Nếu tài khoản tồn tại, liên kết đặt lại mật khẩu đã được gửi.";
         return RedirectToAction(nameof(Login));
@@ -108,7 +111,7 @@ public sealed class AccountController(IAccountService accounts, IConfiguration c
     public async Task<IActionResult> ResetPassword(ResetPasswordModel model)
     {
         if (!ModelState.IsValid) return View(model);
-        var result = await accounts.ResetPasswordAsync(model.Token, model.NewPassword);
+        var result = await passwordReset.ResetPasswordAsync(model.Token, model.NewPassword);
         if (!result.Success) { ModelState.AddModelError("", result.Error!); return View(model); }
         TempData["Message"] = "Đã đặt lại mật khẩu.";
         return RedirectToAction(nameof(Login));

@@ -1,7 +1,12 @@
+using ASM_System.Application.Common;
+using ASM_System.Application.DTOs.Accounts;
+using ASM_System.Application.DTOs.Common;
+using ASM_System.Application.Interfaces.IRepositories;
+using ASM_System.Application.Interfaces.IServices;
 using ASM_System.Domain.Entities;
 using Task = System.Threading.Tasks.Task;
 
-namespace ASM_System.Application.Accounts;
+namespace ASM_System.Infrastructure.Implement.Services;
 
 public sealed class AdminUserService(IUserRepository users, IPasswordService passwords) : IAdminUserService
 {
@@ -10,7 +15,7 @@ public sealed class AdminUserService(IUserRepository users, IPasswordService pas
         page = Math.Clamp(page, 1, 1_000_000);
         const int pageSize = 20;
         var (items, total) = await users.SearchAsync(query?.Trim(), status, page, pageSize);
-        return new UserPage(items.Select(AccountService.ToInfo).ToArray(), page, pageSize, total);
+        return new UserPage(items.Select(UserInfoMapper.ToInfo).ToArray(), page, pageSize, total);
     }
 
     public Task<AdminStats> GetStatsAsync() => users.GetStatsAsync();
@@ -18,12 +23,12 @@ public sealed class AdminUserService(IUserRepository users, IPasswordService pas
     public async Task<UserInfo?> GetAsync(long userId)
     {
         var user = await users.FindByIdAsync(userId);
-        return user is null ? null : AccountService.ToInfo(user);
+        return user is null ? null : UserInfoMapper.ToInfo(user);
     }
 
     public async Task<Result> CreateAsync(RegisterRequest request, string roleKey)
     {
-        if (!AccountService.ValidPassword(request.Password)) return Result.Fail("Mật khẩu phải có ít nhất 12 ký tự.");
+        if (!PasswordRules.IsValid(request.Password)) return Result.Fail("Mật khẩu phải có ít nhất 12 ký tự.");
         if (await users.FindByUsernameAsync(request.Username.Trim()) is not null ||
             await users.FindByEmailAsync(request.Email.Trim()) is not null)
             return Result.Fail("Tên đăng nhập hoặc email đã được sử dụng.");
@@ -78,7 +83,7 @@ public sealed class AdminUserService(IUserRepository users, IPasswordService pas
 
     public async Task<Result> ResetPasswordAsync(long userId, string newPassword)
     {
-        if (!AccountService.ValidPassword(newPassword)) return Result.Fail("Mật khẩu phải có ít nhất 12 ký tự.");
+        if (!PasswordRules.IsValid(newPassword)) return Result.Fail("Mật khẩu phải có ít nhất 12 ký tự.");
         var user = await users.FindByIdAsync(userId);
         if (user is null) return Result.Fail("Không tìm thấy tài khoản.");
         user.PasswordHash = passwords.Hash(user, newPassword);
