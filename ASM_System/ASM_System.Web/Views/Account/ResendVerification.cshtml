@@ -1,0 +1,9 @@
+@model EmailModel
+@{ ViewData["Title"] = "Gửi lại email xác thực"; }
+<h1>Gửi lại email xác thực</h1>
+<p>Nhập email đã dùng khi đăng ký.</p>
+<form asp-action="ResendVerification" method="post" class="col-md-5">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3"><label asp-for="Email"></label><input asp-for="Email" class="form-control" /><span asp-validation-for="Email" class="text-danger"></span></div>
+    <button class="btn btn-primary" type="submit">Gửi lại</button>
+</form>

@@ -1,0 +1,5 @@
+@model string
+@{ ViewData["Title"] = "Dashboard " + Model; }
+<h1>Dashboard @Model</h1>
+<p>Chào mừng @User.Identity?.Name đến với hệ thống quản lý bài tập.</p>
+<a asp-controller="Profile" asp-action="Index" class="btn btn-outline-primary">Xem hồ sơ cá nhân</a>

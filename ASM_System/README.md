@@ -197,3 +197,41 @@ dotnet run --project ASM_System.Web
 cd d:\SWP\Source\ASM_System
 dotnet ef dbcontext scaffold "Name=ConnectionStrings:DefaultConnection" Microsoft.EntityFrameworkCore.SqlServer --project ASM_System.Infrastructure --startup-project ASM_System.Web --context AppDbContext --context-dir DbContext --output-dir ..\ASM_System.Domain\Entities --context-namespace ASM_System.Infrastructure.DbContext --namespace ASM_System.Domain.Entities --no-onconfiguring --force
 ```
+
+## 5. Authentication, hồ sơ và quản lý User
+
+Các luồng UC-01/02/03/06/07/08/09/10/11/12/13 đã có trong `ASM_System.Web`.
+Business logic và contract ở `ASM_System.Application/Accounts`; truy cập SQL Server, băm mật khẩu,
+token, lưu ảnh và SMTP ở `ASM_System.Infrastructure/Accounts`. Các ví dụ `ClassService` ở trên
+là ví dụ kiến trúc, chưa phải code của các use case này. Admin dùng vai trò `ROLE_ADMINISTRATOR`.
+
+```powershell
+cd 'D:\KY 8\SWP\Project\ASM_System'
+dotnet build ASM_System.sln
+dotnet run --project ASM_System.Web --launch-profile http
+```
+
+Mở `http://localhost:5132/Account/Login`. Connection string có thể ghi đè bằng biến môi trường
+`ConnectionStrings__DefaultConnection` để dùng database `AMS_Development` trên máy thay vì database online.
+Không đưa mật khẩu database hoặc SMTP vào Git.
+
+Để đăng ký/xác thực email và đặt lại mật khẩu hoạt động, cấu hình `Email:Smtp:Host`,
+`Email:Smtp:Port` (mặc định 587), `Email:Smtp:From`, `Email:Smtp:Username`,
+`Email:Smtp:Password` bằng environment variables (`Email__Smtp__Host`, ...)
+hoặc .NET User Secrets. Nếu chưa có SMTP, đăng ký trả thông báo cấu hình thiếu.
+Trang `/Account/ResendVerification` cho phép gửi lại liên kết khi lần gửi đầu thất bại.
+Khi chạy Development với User Secrets, `ConnectionStrings:DefaultConnection` có thể trỏ
+vào `AMS_Development` cục bộ; hãy kiểm tra database đích trước khi đăng ký thử.
+`App:PublicBaseUrl` quyết định tên miền trong email xác thực và đặt lại mật khẩu. Development
+mặc định dùng `http://localhost:5132`; khi triển khai phải đặt URL HTTPS công khai trong cấu hình.
+Không lấy URL từ `Host` của request. Ảnh đại diện được lưu tại `wwwroot/uploads/avatars` (tối đa
+2 MB, JPEG/PNG/WebP); khi triển khai cần lưu bền vững thư mục này.
+
+Sau đăng nhập, `DashboardController` chuyển Admin đến dashboard quản trị, các vai trò khác đến
+dashboard riêng. Màn hình dashboard của Lecturer, Subject Manager và Student hiện là trang nền
+để các nhóm chức năng tương ứng bổ sung nội dung. Cookie đăng nhập bị thu hồi khi trạng thái,
+vai trò hoặc mật khẩu của tài khoản thay đổi.
+
+Script seed SQL Server hiện lưu `REPLACE_WITH_JAVA_PASSWORD_HASH` cho các user mẫu;
+đây không phải hash hợp lệ của ứng dụng .NET. Cần tạo/reset mật khẩu bằng `PasswordService`
+trên database phát triển trước khi thử đăng nhập. Không chạy seed lại trên database online.
