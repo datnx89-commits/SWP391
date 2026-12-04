@@ -29,7 +29,7 @@
                             <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Profile" asp-action="Index">Hồ sơ</a></li>
                             @if (User.IsInRole("ROLE_ADMINISTRATOR"))
                             {
-                                <li class="nav-item"><a class="nav-link text-dark" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Quản trị</a></li>
+                                <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Dashboard" asp-action="Admin">Quản trị</a></li>
                             }
                         }
                     </ul>
