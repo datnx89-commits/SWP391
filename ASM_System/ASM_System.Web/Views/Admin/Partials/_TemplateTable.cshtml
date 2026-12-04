@@ -1,0 +1,109 @@
+@model ASM_System.Web.Models.Admin.AdminTemplateListViewModel
+
+<div class="ams-table-card">
+    <div class="table-responsive">
+        <table class="table table-hover ams-table">
+            <thead>
+                <tr>
+                    <th style="width: 48px;">ID</th>
+                    <th style="width: 155px;">Subject</th>
+                    <th>Title</th>
+                    <th style="width: 84px;">Type</th>
+                    <th style="width: 78px;">Weight</th>
+                    <th style="width: 112px;">Created By</th>
+                    <th style="width: 118px;" class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Items.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            No assignment templates found.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var item in Model.Items)
+                    {
+                        var isGroup = string.Equals(item.SubmissionType, "GROUP", StringComparison.OrdinalIgnoreCase);
+                        <tr>
+                            <td class="text-muted fw-medium text-nowrap">#@item.TemplateId</td>
+                            <td>
+                                <span class="ams-subject-pill">@item.SubjectName</span>
+                            </td>
+                            <td>
+                                <div class="fw-semibold">@item.Title</div>
+                                @if (!string.IsNullOrWhiteSpace(item.Description))
+                                {
+                                    <div class="small text-muted text-truncate" style="max-width: 185px;" title="@item.Description">
+                                        @item.Description
+                                    </div>
+                                }
+                            </td>
+                            <td>
+                                <span class="ams-type-pill @(isGroup ? "ams-type-group" : "ams-type-individual")">
+                                    @item.SubmissionType
+                                </span>
+                            </td>
+                            <td class="fw-medium text-nowrap">@item.Weight.ToString("0.00")%</td>
+                            <td class="text-secondary">@item.CreatedByName</td>
+                            <td class="text-end text-nowrap">
+                                <div class="d-inline-flex align-items-center gap-1">
+                                    <a asp-controller="Admin"
+                                       asp-action="EditAssignmentTemplate"
+                                       asp-route-id="@item.TemplateId"
+                                       class="btn btn-sm btn-outline-primary ams-btn-nowrap">
+                                        Edit
+                                    </a>
+
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger ams-btn-nowrap js-delete-template-btn"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#deleteTemplateModal"
+                                            data-template-id="@item.TemplateId"
+                                            data-template-title="@item.Title"
+                                            data-usage-count="@item.AssignmentUsageCount">
+                                        Delete
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <partial name="Partials/_TemplatePagination" model="Model" />
+</div>
+
+<div class="modal fade" id="deleteTemplateModal" tabindex="-1" aria-labelledby="deleteTemplateModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteTemplateModalLabel">Delete Assignment Template</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2">Are you sure you want to delete the assignment template <strong id="deleteTemplateTitle"></strong>?</p>
+                <div id="deleteTemplateUsageWarning" class="alert alert-warning py-2 px-3 small mb-0 d-none">
+                    This template is currently assigned to class assignment(s) and cannot be deleted.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteTemplateForm" method="post" asp-controller="Admin" asp-action="DeleteAssignmentTemplate" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="deleteTemplateIdInput" name="id" value="" />
+                    <input type="hidden" name="subjectId" value="@Model.SubjectId" />
+                    <input type="hidden" name="keyword" value="@Model.Keyword" />
+                    <input type="hidden" name="page" value="@Model.Pagination.Page" />
+                    <input type="hidden" name="pageSize" value="@Model.Pagination.PageSize" />
+                    <button type="submit" id="confirmDeleteTemplateBtn" class="btn btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

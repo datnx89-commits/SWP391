@@ -1,0 +1,56 @@
+@model ASM_System.Web.Models.Admin.AdminClassListViewModel
+
+<div class="ams-card mb-3">
+    <form method="get" asp-controller="Admin" asp-action="Classes" class="ams-filter-row">
+        <div class="ams-filter-field-wide">
+            <label for="classKeyword" class="form-label fw-medium small text-secondary mb-1">Keyword</label>
+            <input id="classKeyword"
+                   name="keyword"
+                   type="text"
+                   class="form-control"
+                   value="@Model.Keyword"
+                   placeholder="Class code, subject, lecturer..." />
+        </div>
+
+        <div class="ams-filter-field">
+            <label for="classSubjectFilter" class="form-label fw-medium small text-secondary mb-1">Subject</label>
+            <select id="classSubjectFilter" name="subjectId" class="form-select">
+                <option value="">All Subjects</option>
+                @foreach (var subject in Model.Subjects)
+                {
+                    <option value="@subject.Id" selected="@(Model.SubjectId == subject.Id)">
+                        @subject.Name@(subject.IsActive ? "" : " (Inactive)")
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="ams-filter-field">
+            <label for="classSemesterFilter" class="form-label fw-medium small text-secondary mb-1">Semester</label>
+            <select id="classSemesterFilter" name="semesterId" class="form-select">
+                <option value="">All Semesters</option>
+                @foreach (var semester in Model.Semesters)
+                {
+                    <option value="@semester.Id" selected="@(Model.SemesterId == semester.Id)">
+                        @semester.Name@(semester.IsActive ? "" : " (Inactive)")
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="ams-filter-field">
+            <label for="classStatusFilter" class="form-label fw-medium small text-secondary mb-1">Status</label>
+            <select id="classStatusFilter" name="status" class="form-select">
+                <option value="ALL" selected="@(Model.Status == "ALL")">All Statuses</option>
+                <option value="ACTIVE" selected="@(Model.Status == "ACTIVE")">ACTIVE</option>
+                <option value="COMPLETED" selected="@(Model.Status == "COMPLETED")">COMPLETED</option>
+                <option value="CANCELLED" selected="@(Model.Status == "CANCELLED")">CANCELLED</option>
+            </select>
+        </div>
+
+        <div class="ams-filter-actions">
+            <button type="submit" class="btn ams-btn-primary">Search</button>
+            <a asp-controller="Admin" asp-action="Classes" class="btn btn-outline-secondary ams-btn-nowrap">Reset</a>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,41 @@
+@model ASM_System.Web.Models.Admin.AdminSettingListViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Setting List";
+    var activeOnPage = Model.Items.Count(i => i.IsActive);
+    var inactiveOnPage = Model.Items.Count - activeOnPage;
+}
+
+<div class="ams-page-header">
+    <div>
+        <span class="ams-role-badge">System management</span>
+        <h1 class="ams-page-title">Setting List</h1>
+        <p class="ams-page-subtitle">View and manage roles, subjects, and semesters.</p>
+    </div>
+    <a asp-controller="Admin" asp-action="CreateSetting" class="btn ams-btn-primary">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span>New Setting</span>
+    </a>
+</div>
+
+<div class="ams-kpi-strip">
+    <div class="ams-kpi-card">
+        <div class="ams-kpi-label">Total Settings</div>
+        <div class="ams-kpi-value">@Model.Pagination.TotalItems</div>
+    </div>
+    <div class="ams-kpi-card">
+        <div class="ams-kpi-label">Active (This Page)</div>
+        <div class="ams-kpi-value text-success">@activeOnPage</div>
+    </div>
+    <div class="ams-kpi-card">
+        <div class="ams-kpi-label">Inactive (This Page)</div>
+        <div class="ams-kpi-value text-danger">@inactiveOnPage</div>
+    </div>
+</div>
+
+<partial name="Partials/_AdminAlertBanner" model="(Model.SuccessMessage, Model.ErrorMessage, Model.InfoMessage)" />
+<partial name="Partials/_SettingFilterBar" model="Model" />
+<partial name="Partials/_SettingTable" model="Model" />

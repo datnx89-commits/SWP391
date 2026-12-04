@@ -1,6 +1,204 @@
 @ASM_System.API_HostAddress = http://localhost:5263
 
-GET {{ASM_System.API_HostAddress}}/weatherforecast/
+### 1. Admin Setting List (UC-18)
+GET {{ASM_System.API_HostAddress}}/api/v1/admin/settings?page=1&pageSize=10
 Accept: application/json
 
-###
+### 2. Admin Setting List with Type, Status, Keyword filters (UC-18)
+GET {{ASM_System.API_HostAddress}}/api/v1/admin/settings?type=SUBJECT&status=ACTIVE&keyword=SWP&page=1&pageSize=10
+Accept: application/json
+
+### 3. Admin Setting Detail (UC-20)
+GET {{ASM_System.API_HostAddress}}/api/v1/admin/settings/1
+Accept: application/json
+
+### 4. Create New Setting - Subject (UC-19)
+POST {{ASM_System.API_HostAddress}}/api/v1/admin/settings
+Content-Type: application/json
+
+{
+  "type": "SUBJECT",
+  "settingCode": "PRN232",
+  "settingValue": "PRN232 - Building Cross-Platform Back-End Application With .NET",
+  "description": "Backend API and Clean Architecture course."
+}
+
+### 5. Update Setting Detail (UC-20)
+PUT {{ASM_System.API_HostAddress}}/api/v1/admin/settings/5
+Content-Type: application/json
+
+{
+  "type": "SUBJECT",
+  "settingValue": "SWP391 - Software Development Project",
+  "description": "Capstone software engineering project course.",
+  "isActive": true
+}
+
+### 6. Change Setting Status (UC-21)
+PATCH {{ASM_System.API_HostAddress}}/api/v1/admin/settings/5/status
+Content-Type: application/json
+
+{
+  "isActive": false
+}
+
+### 7. Admin Assignment Template List (UC-22)
+GET {{ASM_System.API_HostAddress}}/api/v1/admin/assignment-templates?page=1&pageSize=8
+Accept: application/json
+
+### 8. Admin Assignment Template Form Options
+GET {{ASM_System.API_HostAddress}}/api/v1/admin/assignment-templates/options
+Accept: application/json
+
+### 9. Admin Assignment Template Detail (UC-24)
+GET {{ASM_System.API_HostAddress}}/api/v1/admin/assignment-templates/1
+Accept: application/json
+
+### 10. Create Assignment Template (UC-23)
+POST {{ASM_System.API_HostAddress}}/api/v1/admin/assignment-templates
+Content-Type: application/json
+
+{
+  "subjectId": 5,
+  "title": "Iteration 1 - SRS & DB Design",
+  "description": "Prepare SRS, ERD, and initial database schema.",
+  "weight": 20.00,
+  "submissionType": "GROUP"
+}
+
+### 11. Update Assignment Template (UC-24)
+PUT {{ASM_System.API_HostAddress}}/api/v1/admin/assignment-templates/1
+Content-Type: application/json
+
+{
+  "subjectId": 5,
+  "title": "Assignment 1 - Updated",
+  "description": "Updated instructions.",
+  "weight": 30.00,
+  "submissionType": "INDIVIDUAL"
+}
+
+### 12. Delete Assignment Template (UC-25)
+DELETE {{ASM_System.API_HostAddress}}/api/v1/admin/assignment-templates/1
+Accept: application/json
+
+### 13. Admin Class List (UC-14)
+GET {{ASM_System.API_HostAddress}}/api/v1/admin/classes?page=1&pageSize=10
+Accept: application/json
+
+### 14. Admin Class Form Options
+GET {{ASM_System.API_HostAddress}}/api/v1/admin/classes/options
+Accept: application/json
+
+### 15. Admin Class Detail (UC-15)
+GET {{ASM_System.API_HostAddress}}/api/v1/admin/classes/1
+Accept: application/json
+
+### 16. Create Admin Class (UC-16)
+POST {{ASM_System.API_HostAddress}}/api/v1/admin/classes
+Content-Type: application/json
+
+{
+  "classCode": "SE1820",
+  "subjectId": 5,
+  "semesterId": 6,
+  "teacherId": 3,
+  "maxStudents": 30,
+  "status": "ACTIVE"
+}
+
+### 17. Update Admin Class (UC-17)
+PUT {{ASM_System.API_HostAddress}}/api/v1/admin/classes/1
+Content-Type: application/json
+
+{
+  "classCode": "SWP391-FA26-01",
+  "subjectId": 5,
+  "semesterId": 6,
+  "teacherId": 3,
+  "maxStudents": 32,
+  "status": "ACTIVE"
+### 1. Lecturer Dashboard (UC-05)
+GET {{ASM_System.API_HostAddress}}/api/v1/lecturer/dashboard
+Accept: application/json
+
+### 2. Lecturer Dashboard filtered by semesterId
+GET {{ASM_System.API_HostAddress}}/api/v1/lecturer/dashboard?semesterId=6
+Accept: application/json
+
+### 3. Lecturer Class List (UC-14)
+GET {{ASM_System.API_HostAddress}}/api/v1/lecturer/classes?page=1&pageSize=10
+Accept: application/json
+
+### 4. Lecturer Class List with search and filters
+GET {{ASM_System.API_HostAddress}}/api/v1/lecturer/classes?keyword=SWP391&semesterId=6&status=ACTIVE&page=1&pageSize=10
+Accept: application/json
+
+### 5. Lecturer Class Detail (UC-15)
+GET {{ASM_System.API_HostAddress}}/api/v1/lecturer/classes/1
+Accept: application/json
+
+### 6. Active Semesters for filter dropdown
+GET {{ASM_System.API_HostAddress}}/api/v1/lecturer/classes/semesters
+Accept: application/json
+
+### 7. Lecturer Student List (UC-34)
+GET {{ASM_System.API_HostAddress}}/api/v1/lecturer/students?classId=1&page=1&pageSize=10
+Accept: application/json
+
+### 8. Available Students for Class (UC-33)
+GET {{ASM_System.API_HostAddress}}/api/v1/lecturer/classes/1/available-students
+Accept: application/json
+
+### 9. Add Students to Class (UC-33)
+POST {{ASM_System.API_HostAddress}}/api/v1/lecturer/classes/1/students
+Content-Type: application/json
+
+{
+  "studentIds": [17, 18],
+  "enrollmentStatus": "ENROLLED"
+}
+
+### 10. Student Enrollment Detail (UC-35)
+GET {{ASM_System.API_HostAddress}}/api/v1/lecturer/classes/1/students/4
+Accept: application/json
+
+### 11. Update Student Enrollment (UC-33 / UC-35)
+PUT {{ASM_System.API_HostAddress}}/api/v1/lecturer/classes/1/students/4
+Content-Type: application/json
+
+{
+  "targetClassId": 1,
+  "enrollmentStatus": "ENROLLED"
+}
+
+### 12. Lecturer Assignment List (UC-26)
+GET {{ASM_System.API_HostAddress}}/api/v1/lecturer/assignments?classId=1&page=1&pageSize=10
+Accept: application/json
+
+### 13. Assignment Setup Options (UC-28)
+GET {{ASM_System.API_HostAddress}}/api/v1/lecturer/classes/1/assignment-setup-options
+Accept: application/json
+
+### 14. Assignment Detail (UC-27)
+GET {{ASM_System.API_HostAddress}}/api/v1/lecturer/assignments/2
+Accept: application/json
+
+### 15. Lecturer Group List (UC-31)
+GET {{ASM_System.API_HostAddress}}/api/v1/lecturer/groups?classId=1&page=1&pageSize=10
+Accept: application/json
+
+### 16. Group Detail (UC-32)
+GET {{ASM_System.API_HostAddress}}/api/v1/lecturer/groups/1
+Accept: application/json
+
+### 17. Create Group in Class (UC-31)
+POST {{ASM_System.API_HostAddress}}/api/v1/lecturer/groups
+Content-Type: application/json
+
+{
+  "classId": 1,
+  "groupName": "Team B",
+  "assignmentId": 2,
+  "studentIds": [7, 8]
+}

@@ -44,7 +44,7 @@ public class CurrentUserService(
             return null;
         }
 
-        // Local development fallback before JWT middleware is wired on merge with DucNHM.
+        // Local development fallback before JWT Authentication middleware is wired on merge.
         if (hostEnvironment.IsDevelopment())
         {
             var headerId = httpContextAccessor.HttpContext?.Request.Headers["X-Dev-User-Id"].FirstOrDefault();
@@ -96,7 +96,6 @@ public class CurrentUserService(
                     Messages.Get(Messages.AuthUnauthorized));
         }
 
-        // Local Swagger convenience fallback in Development only (disabled in Testing/Production).
         if (hostEnvironment.IsDevelopment())
         {
             var fallbackId = ResolveDevFallbackUserId(allowedRoles);
@@ -118,6 +117,12 @@ public class CurrentUserService(
         if (fromHeader.HasValue)
         {
             return fromHeader.Value;
+        }
+
+        if (allowedRoles.Any(r => r.Contains("ADMINISTRATOR", StringComparison.OrdinalIgnoreCase)))
+        {
+            var adminId = configuration.GetValue<long?>("DevAuth:AdminId");
+            if (adminId > 0) return adminId;
         }
 
         if (allowedRoles.Any(r => r.Contains("STUDENT", StringComparison.OrdinalIgnoreCase)))

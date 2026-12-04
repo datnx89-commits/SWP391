@@ -1,0 +1,200 @@
+@model ASM_System.Web.Models.Lecturer.LecturerGroupDetailViewModel
+@{
+    Layout = "_LecturerLayout";
+    ViewData["Title"] = Model.HasData ? Model.GroupName : "Group Detail";
+}
+
+@if (!Model.HasData)
+{
+    <div class="mb-3">
+        <a asp-action="Groups" class="btn btn-outline-secondary btn-sm">Back to Groups</a>
+    </div>
+    <div class="alert alert-danger" role="alert">
+        @(Model.ErrorMessage ?? "Group detail could not be loaded.")
+    </div>
+    return;
+}
+
+<!-- 1. Header -->
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <span class="ams-role-badge">Lecturer</span>
+        <h1 class="h3 fw-bold mb-1">@Model.GroupName</h1>
+        <p class="text-muted mb-0">
+            @Model.ClassCode &bull; @Model.SubjectName &bull; Created by @Model.CreatedByTeacherName (@Model.CreatedAtText)
+        </p>
+    </div>
+
+    <a asp-action="Groups"
+       asp-route-classId="@Model.ClassId"
+       class="btn btn-outline-secondary btn-sm">Back to Groups</a>
+</div>
+
+<!-- 2. Alerts -->
+@if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
+{
+    <div class="alert alert-success" role="alert">@Model.SuccessMessage</div>
+}
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+}
+
+<!-- 3. Linked Assignments & Progress -->
+<div class="ams-card mb-4">
+    <h2 class="h5 fw-bold mb-3">Linked Assignments &amp; Group Progress</h2>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th>ASSIGNMENT</th>
+                    <th>STATUS</th>
+                    <th>SUBMISSIONS</th>
+                    <th>SUBMITTED AT</th>
+                    <th>FINAL SCORE</th>
+                    <th>TASKS</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.LinkedAssignments.Count == 0)
+                {
+                    <tr>
+                        <td colspan="6" class="text-center py-3 text-muted">No assignments linked to this group yet.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model.LinkedAssignments)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-action="AssignmentDetail" asp-route-id="@item.AssignmentId" class="fw-semibold text-decoration-none">
+                                    @item.TemplateTitle
+                                </a>
+                            </td>
+                            <td>@item.Status</td>
+                            <td>v@(item.SubmissionVersionNo)</td>
+                            <td>@(item.SubmittedAt.HasValue ? item.SubmittedAt.Value.ToString("yyyy-MM-dd HH:mm") : "-")</td>
+                            <td>@(item.FinalScore.HasValue ? item.FinalScore.Value.ToString("0.00") : "-")</td>
+                            <td>@item.TaskCount</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- 4. Edit Group & Members -->
+<form method="post" asp-action="GroupDetail" class="ams-card">
+    <input type="hidden" name="groupId" value="@Model.GroupId" />
+    <input type="hidden" name="classId" value="@Model.ClassId" />
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h2 class="h5 fw-bold mb-0">Group Settings &amp; Members</h2>
+        @if (!Model.IsMemberEditable)
+        {
+            <span class="badge bg-secondary-subtle text-secondary">
+                Members locked because at least one linked assignment is OPEN or CLOSED
+            </span>
+        }
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <label for="groupName" class="form-label small fw-semibold">Group Name</label>
+            <input id="groupName"
+                   name="groupName"
+                   type="text"
+                   maxlength="100"
+                   class="form-control"
+                   value="@Model.GroupName"
+                   required />
+        </div>
+
+        <div class="col-md-6">
+            <label for="assignmentId" class="form-label small fw-semibold">Link Additional Group Assignment (Optional)</label>
+            <select id="assignmentId" name="assignmentId" class="form-select">
+                <option value="">-- Keep existing links --</option>
+                @foreach (var a in Model.ClassGroupAssignments)
+                {
+                    <option value="@a.AssignmentId" selected="@(Model.SelectedAssignmentId == a.AssignmentId)">
+                        @a.TemplateTitle (@a.Status)
+                    </option>
+                }
+            </select>
+        </div>
+    </div>
+
+    @if (!Model.IsMemberEditable)
+    {
+        @foreach (var member in Model.Members)
+        {
+            <input type="hidden" name="studentIds" value="@member.StudentId" />
+        }
+    }
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <span class="small fw-semibold">Members (@Model.Members.Count)</span>
+        <input id="memberSearchInput"
+               type="text"
+               class="form-control form-control-sm"
+               style="max-width: 260px;"
+               placeholder="Filter students by name or email" />
+    </div>
+
+    <div class="table-responsive mb-4">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th style="width: 44px;"></th>
+                    <th>STUDENT</th>
+                    <th>USERNAME</th>
+                    <th>EMAIL</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model.EligibleClassStudents)
+                {
+                    var isChecked = Model.SelectedStudentIds.Contains(s.StudentId);
+                    <tr class="js-member-row" data-search="@($"{s.FullName} {s.Username} {s.Email}".ToLowerInvariant())">
+                        <td>
+                            <input type="checkbox"
+                                   name="studentIds"
+                                   value="@s.StudentId"
+                                   checked="@isChecked"
+                                   disabled="@(!Model.IsMemberEditable)"
+                                   class="form-check-input" />
+                        </td>
+                        <td class="fw-semibold">@s.FullName</td>
+                        <td class="text-muted">@s.Username</td>
+                        <td>@s.Email</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2">
+        <a asp-action="Groups" asp-route-classId="@Model.ClassId" class="btn btn-outline-secondary">Back to Groups</a>
+        <button type="submit" class="btn btn-primary">Save Group</button>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        (function () {
+            const searchInput = document.getElementById('memberSearchInput');
+            const rows = Array.from(document.querySelectorAll('.js-member-row'));
+            if (!searchInput) return;
+
+            searchInput.addEventListener('input', function () {
+                const q = searchInput.value.trim().toLowerCase();
+                rows.forEach(row => {
+                    const text = row.getAttribute('data-search') || '';
+                    row.style.display = !q || text.includes(q) ? '' : 'none';
+                });
+            });
+        })();
+    </script>
+}

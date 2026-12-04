@@ -1,12 +1,12 @@
 using System.Text.Json.Serialization;
 using ASM_System.API.Infrastructure;
 using ASM_System.API.Services;
-using ASM_System.Application.Common;
-using ASM_System.Application.DTOs.Common;
+using ASM_System.Application.Interfaces.IRepositories;
 using ASM_System.Application.Interfaces.IServices;
+using ASM_System.Infrastructure;
 using ASM_System.Infrastructure.DbContext;
+using ASM_System.Infrastructure.Implement.Repositories;
 using ASM_System.Infrastructure.Implement.Services;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 
@@ -19,21 +19,7 @@ builder.Services.AddControllers()
     })
     .ConfigureApiBehaviorOptions(options =>
     {
-        options.InvalidModelStateResponseFactory = context =>
-        {
-            var errors = context.ModelState
-                .Where(kv => kv.Value?.Errors.Count > 0)
-                .SelectMany(kv => kv.Value!.Errors.Select(e =>
-                    new ApiError(kv.Key, string.IsNullOrWhiteSpace(e.ErrorMessage) ? "Invalid parameter." : e.ErrorMessage)))
-                .ToList();
-
-            var body = ApiResponse<object?>.Fail(
-                StatusCodes.Status400BadRequest,
-                Messages.SubInvalidFilter,
-                Messages.Get(Messages.SubInvalidFilter),
-                errors);
-            return new BadRequestObjectResult(body);
-        };
+        options.SuppressModelStateInvalidFilter = true;
     });
 
 builder.Services.AddEndpointsApiExplorer();
@@ -65,12 +51,34 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddExceptionHandler<ExceptionToApiResponseHandler>();
 
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+// Infrastructure (includes AppDbContext, Auth/User/Profile repositories & services)
+builder.Services.AddInfrastructure(builder.Configuration);
 
+// Common Services
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddSingleton<IClock, SystemClock>();
 builder.Services.AddSingleton<IFileStorage, DiskFileStorage>();
+
+// Admin Module Repositories & Services (AnLN)
+builder.Services.AddScoped<IAdminSettingRepository, AdminSettingRepository>();
+builder.Services.AddScoped<IAdminSettingService, AdminSettingService>();
+builder.Services.AddScoped<IAdminAssignmentTemplateRepository, AdminAssignmentTemplateRepository>();
+builder.Services.AddScoped<IAdminAssignmentTemplateService, AdminAssignmentTemplateService>();
+builder.Services.AddScoped<IAdminClassRepository, AdminClassRepository>();
+builder.Services.AddScoped<IAdminClassService, AdminClassService>();
+
+// Lecturer Module Repositories & Services (Thonghb)
+builder.Services.AddScoped<ILecturerClassRepository, LecturerClassRepository>();
+builder.Services.AddScoped<ILecturerStudentRepository, LecturerStudentRepository>();
+builder.Services.AddScoped<ILecturerAssignmentRepository, LecturerAssignmentRepository>();
+builder.Services.AddScoped<ILecturerGroupRepository, LecturerGroupRepository>();
+builder.Services.AddScoped<ILecturerDashboardService, LecturerDashboardService>();
+builder.Services.AddScoped<ILecturerClassService, LecturerClassService>();
+builder.Services.AddScoped<ILecturerStudentService, LecturerStudentService>();
+builder.Services.AddScoped<ILecturerAssignmentService, LecturerAssignmentService>();
+builder.Services.AddScoped<ILecturerGroupService, LecturerGroupService>();
+
+// Submission, Grading & Peer Evaluation Services (DatNX)
 builder.Services.AddScoped<ISubmissionService, SubmissionService>();
 builder.Services.AddScoped<IPeerVoteService, PeerVoteService>();
 

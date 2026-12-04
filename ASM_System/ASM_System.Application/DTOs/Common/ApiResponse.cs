@@ -9,7 +9,7 @@ public class ApiResponse<T>
     public string MessageCode { get; set; } = string.Empty;
     public string Message { get; set; } = string.Empty;
     public T? Data { get; set; }
-    public List<ApiError> Errors { get; set; } = [];
+    public List<string> Errors { get; set; } = [];
 
     public static ApiResponse<T> Ok(T? data, string messageCode, string message, int statusCode = 200) =>
         new()
@@ -26,7 +26,7 @@ public class ApiResponse<T>
         int statusCode,
         string messageCode,
         string message,
-        List<ApiError>? errors = null) =>
+        List<string>? errors = null) =>
         new()
         {
             Success = false,
@@ -36,4 +36,15 @@ public class ApiResponse<T>
             Data = default,
             Errors = errors ?? []
         };
+
+    public static ApiResponse<T> Fail(
+        int statusCode,
+        string messageCode,
+        string message,
+        List<ApiError>? errors) =>
+        Fail(
+            statusCode,
+            messageCode,
+            message,
+            errors?.Select(e => string.IsNullOrWhiteSpace(e.Field) ? e.Message : $"{e.Field}: {e.Message}").ToList());
 }

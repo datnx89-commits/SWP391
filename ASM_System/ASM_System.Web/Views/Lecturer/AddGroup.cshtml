@@ -1,0 +1,175 @@
+@model ASM_System.Web.Models.Lecturer.LecturerAddGroupViewModel
+@{
+    Layout = "_LecturerLayout";
+    ViewData["Title"] = "Add Group";
+}
+
+<!-- 1. Header -->
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <span class="ams-role-badge">Lecturer</span>
+        <h1 class="h3 fw-bold mb-1">Add Group</h1>
+        <p class="text-muted mb-0">Create a reusable group in a class and select non-dropped enrolled students.</p>
+    </div>
+
+    <a asp-action="Groups"
+       asp-route-classId="@Model.ClassId"
+       class="btn btn-outline-secondary btn-sm">Back to Groups</a>
+</div>
+
+<!-- 2. Alerts -->
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+}
+else if (!string.IsNullOrWhiteSpace(Model.InfoMessage))
+{
+    <div class="alert alert-info" role="alert">@Model.InfoMessage</div>
+}
+
+<!-- 3. Class Selector -->
+<div class="ams-card mb-4">
+    <form method="get" asp-action="AddGroup" class="row g-3 align-items-end">
+        <div class="col-md-6">
+            <label for="classIdSelector" class="form-label small fw-semibold">Class</label>
+            <select id="classIdSelector" name="classId" class="form-select" onchange="this.form.submit()">
+                @foreach (var item in Model.Classes)
+                {
+                    <option value="@item.ClassId" selected="@(Model.ClassId == item.ClassId)">
+                        @item.ClassCode — @item.SubjectName
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="col-md-6 small text-muted">
+            @if (!string.IsNullOrWhiteSpace(Model.SubjectName))
+            {
+                <div><strong>Subject:</strong> @Model.SubjectName</div>
+                <div><strong>Eligible Members:</strong> @Model.EligibleStudents.Count</div>
+            }
+        </div>
+    </form>
+</div>
+
+<!-- 4. Create Group Form -->
+@if (Model.ClassId.HasValue && Model.ClassId.Value > 0)
+{
+    <form method="post" asp-action="AddGroup" class="ams-card">
+        <input type="hidden" name="classId" value="@Model.ClassId" />
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <label for="groupName" class="form-label small fw-semibold">Group Name</label>
+                <input id="groupName"
+                       name="groupName"
+                       type="text"
+                       maxlength="100"
+                       class="form-control"
+                       value="@Model.GroupName"
+                       placeholder="e.g. Team Alpha"
+                       required />
+            </div>
+
+            <div class="col-md-6">
+                <label for="assignmentId" class="form-label small fw-semibold">Link to Group Assignment (Optional)</label>
+                <select id="assignmentId" name="assignmentId" class="form-select">
+                    <option value="">-- Optional --</option>
+                    @foreach (var a in Model.ClassGroupAssignments)
+                    {
+                        <option value="@a.AssignmentId" selected="@(Model.AssignmentId == a.AssignmentId)">
+                            @a.TemplateTitle (@a.Status)
+                        </option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div class="d-flex align-items-center gap-3">
+                <span class="fw-semibold small">Select Members</span>
+                <div class="form-check mb-0">
+                    <input id="selectAllMembers" type="checkbox" class="form-check-input" />
+                    <label for="selectAllMembers" class="form-check-label small">Select Visible</label>
+                </div>
+            </div>
+            <input id="memberSearchInput"
+                   type="text"
+                   class="form-control form-control-sm"
+                   style="max-width: 260px;"
+                   placeholder="Filter students by name or email" />
+        </div>
+
+        <div class="table-responsive mb-4">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 44px;"></th>
+                        <th>STUDENT</th>
+                        <th>USERNAME</th>
+                        <th>EMAIL</th>
+                    </tr>
+                </thead>
+                <tbody id="memberRowsContainer">
+                    @if (Model.EligibleStudents.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center py-4 text-muted">No enrolled students available.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var s in Model.EligibleStudents)
+                        {
+                            var isChecked = Model.SelectedStudentIds.Contains(s.StudentId);
+                            <tr class="js-member-row" data-search="@($"{s.FullName} {s.Username} {s.Email}".ToLowerInvariant())">
+                                <td>
+                                    <input type="checkbox"
+                                           name="studentIds"
+                                           value="@s.StudentId"
+                                           checked="@isChecked"
+                                           class="form-check-input js-member-checkbox" />
+                                </td>
+                                <td class="fw-semibold">@s.FullName</td>
+                                <td class="text-muted">@s.Username</td>
+                                <td>@s.Email</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+            <a asp-action="Groups" asp-route-classId="@Model.ClassId" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Save Group</button>
+        </div>
+    </form>
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            const searchInput = document.getElementById('memberSearchInput');
+            const selectAll = document.getElementById('selectAllMembers');
+            const rows = Array.from(document.querySelectorAll('.js-member-row'));
+            if (!searchInput || !selectAll) return;
+
+            searchInput.addEventListener('input', function () {
+                const q = searchInput.value.trim().toLowerCase();
+                rows.forEach(row => {
+                    const text = row.getAttribute('data-search') || '';
+                    row.style.display = !q || text.includes(q) ? '' : 'none';
+                });
+            });
+
+            selectAll.addEventListener('change', function () {
+                rows.forEach(row => {
+                    if (row.style.display !== 'none') {
+                        const cb = row.querySelector('.js-member-checkbox');
+                        if (cb) cb.checked = selectAll.checked;
+                    }
+                });
+            });
+        })();
+    </script>
+}

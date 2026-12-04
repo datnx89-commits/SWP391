@@ -1,0 +1,49 @@
+@model ASM_System.Web.Models.Lecturer.LecturerDashboardViewModel
+
+<div class="ams-card h-100">
+    <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+            <h2 class="h5 fw-bold mb-1">Current Classes</h2>
+            <div class="small text-muted">Teaching classes that need regular follow-up.</div>
+        </div>
+        <a class="btn btn-outline-primary btn-sm"
+           asp-controller="Lecturer"
+           asp-action="Classes">View All</a>
+    </div>
+
+    @if (Model.Classes.Count == 0)
+    {
+        <div class="text-center py-4 text-muted">
+            No classes assigned for the selected semester.
+        </div>
+    }
+    else
+    {
+        <div class="list-group list-group-flush">
+            @foreach (var item in Model.Classes)
+            {
+                <div class="list-group-item px-0 py-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+                    <div style="min-width: 220px;">
+                        <div class="fw-bold">@item.ClassCode</div>
+                        <div class="small text-muted">@item.SubjectName &bull; @item.SemesterName</div>
+                    </div>
+
+                    <div style="min-width: 140px;">
+                        <div class="small fw-semibold mb-1">@item.EnrolledCount/@item.MaxStudents</div>
+                        <div class="ams-progress">
+                            <div class="ams-progress-bar" style="width: @item.ProgressPercent%"></div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="ams-status-pill @item.StatusBadgeClass">@item.Status</span>
+                        <a class="btn btn-outline-primary btn-sm"
+                           asp-controller="Lecturer"
+                           asp-action="ClassDetail"
+                           asp-route-id="@item.ClassId">Detail</a>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

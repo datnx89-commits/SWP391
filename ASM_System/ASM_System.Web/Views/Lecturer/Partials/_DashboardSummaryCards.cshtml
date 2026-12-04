@@ -1,0 +1,35 @@
+@model ASM_System.Web.Models.Lecturer.LecturerDashboardViewModel
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="ams-card h-100">
+            <div class="small fw-semibold text-muted">My Classes</div>
+            <div class="ams-stat-value">@Model.AssignedClasses</div>
+            <div class="small text-muted">Assigned teaching classes</div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="ams-card h-100">
+            <div class="small fw-semibold text-muted">Active Classes</div>
+            <div class="ams-stat-value">@Model.ActiveClasses</div>
+            <div class="small text-muted">Classes currently active</div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="ams-card h-100">
+            <div class="small fw-semibold text-muted">Students</div>
+            <div class="ams-stat-value">@Model.TotalStudents</div>
+            <div class="small text-muted">Current enrolled students</div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="ams-card h-100">
+            <div class="small fw-semibold text-muted">Available Seats</div>
+            <div class="ams-stat-value">@Model.AvailableSeats</div>
+            <div class="small text-muted">Remaining capacity across classes</div>
+        </div>
+    </div>
+</div>

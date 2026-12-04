@@ -1,0 +1,267 @@
+@model ASM_System.Web.Models.Lecturer.LecturerAddAssignmentViewModel
+@{
+    Layout = "_LecturerLayout";
+    ViewData["Title"] = "Add Assignment";
+}
+
+<!-- 1. Header -->
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <span class="ams-role-badge">Lecturer</span>
+        <h1 class="h3 fw-bold mb-1">Add Assignment</h1>
+        <p class="text-muted mb-0">Publish an assignment template for one of your classes and configure groups if required.</p>
+    </div>
+
+    <a asp-action="Assignments"
+       asp-route-classId="@Model.ClassId"
+       class="btn btn-outline-secondary btn-sm">Back to Assignments</a>
+</div>
+
+<!-- 2. Alerts -->
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+}
+
+<!-- 3. Class Selector -->
+<div class="ams-card mb-4">
+    <form method="get" asp-action="AddAssignment" class="row g-3 align-items-end">
+        <div class="col-md-6">
+            <label for="classIdSelector" class="form-label small fw-semibold">Class</label>
+            <select id="classIdSelector"
+                    name="classId"
+                    class="form-select"
+                    onchange="this.form.submit()">
+                @foreach (var item in Model.Classes)
+                {
+                    <option value="@item.ClassId" selected="@(Model.ClassId == item.ClassId)">
+                        @item.ClassCode — @item.SubjectName
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="col-md-6 small text-muted">
+            @if (!string.IsNullOrWhiteSpace(Model.SubjectName))
+            {
+                <div><strong>Subject:</strong> @Model.SubjectName</div>
+                <div><strong>Enrolled Students:</strong> @Model.EnrolledStudents.Count</div>
+            }
+        </div>
+    </form>
+</div>
+
+@if (Model.ClassId.HasValue && Model.ClassId.Value > 0)
+{
+    @if (Model.Templates.Count == 0)
+    {
+        <div class="alert alert-info" role="alert">
+            No unpublished assignment templates are available for this class subject.
+        </div>
+    }
+    else
+    {
+        <form method="post" asp-action="AddAssignment">
+            <input type="hidden" name="classId" value="@Model.ClassId" />
+
+            <!-- 4. Assignment Schedule & Template -->
+            <div class="ams-card mb-4">
+                <h2 class="h5 fw-bold mb-3">Assignment Details</h2>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="templateId" class="form-label small fw-semibold">Assignment Template</label>
+                        <select id="templateId" name="templateId" class="form-select">
+                            @foreach (var tpl in Model.Templates)
+                            {
+                                <option value="@tpl.TemplateId"
+                                        data-type="@tpl.SubmissionType"
+                                        data-weight="@tpl.Weight.ToString("0.##")%"
+                                        data-desc="@tpl.Description"
+                                        selected="@(Model.TemplateId == tpl.TemplateId)">
+                                    @tpl.Title (@tpl.SubmissionType - @tpl.Weight.ToString("0.##")%)
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="status" class="form-label small fw-semibold">Status</label>
+                        <select id="status" name="status" class="form-select">
+                            <option value="DRAFT" selected="@(Model.Status == "DRAFT")">DRAFT</option>
+                            <option value="OPEN" selected="@(Model.Status == "OPEN")">OPEN</option>
+                            <option value="CLOSED" selected="@(Model.Status == "CLOSED")">CLOSED</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="openAt" class="form-label small fw-semibold">Open At</label>
+                        <input id="openAt" name="openAt" type="datetime-local" class="form-control" value="@Model.OpenAtInput" required />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="dueAt" class="form-label small fw-semibold">Deadline (Due At)</label>
+                        <input id="dueAt" name="dueAt" type="datetime-local" class="form-control" value="@Model.DueAtInput" required />
+                    </div>
+
+                    <div class="col-12">
+                        <div class="p-3 bg-light rounded border small">
+                            <div><strong>Type:</strong> <span id="tplTypeText">-</span> | <strong>Weight:</strong> <span id="tplWeightText">-</span></div>
+                            <div class="text-muted mt-1" id="tplDescText"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. Group Set Strategy (shown only for GROUP templates) -->
+            <div id="groupConfigSection" class="ams-card mb-4">
+                <h2 class="h5 fw-bold mb-3">Group Set Strategy</h2>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label for="groupMode" class="form-label small fw-semibold">Mode</label>
+                        <select id="groupMode" name="groupMode" class="form-select">
+                            <option value="AUTO_ORDERED" selected="@(Model.GroupMode == "AUTO_ORDERED")">Automation: Ordered Split</option>
+                            <option value="AUTO_RANDOM" selected="@(Model.GroupMode == "AUTO_RANDOM")">Automation: Random Split</option>
+                            <option value="REUSE" selected="@(Model.GroupMode == "REUSE")">Reuse Previous Group Set</option>
+                            <option value="MANUAL" selected="@(Model.GroupMode == "MANUAL")">Manual Group Creation</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 js-mode-panel" data-mode="AUTO_ORDERED AUTO_RANDOM">
+                        <label for="numberOfGroups" class="form-label small fw-semibold">Number of Groups (1..@Model.EnrolledStudents.Count)</label>
+                        <input id="numberOfGroups"
+                               name="numberOfGroups"
+                               type="number"
+                               min="1"
+                               max="@Math.Max(1, Model.EnrolledStudents.Count)"
+                               class="form-control"
+                               value="@(Model.NumberOfGroups ?? 2)" />
+                    </div>
+
+                    <div class="col-md-6 js-mode-panel" data-mode="REUSE">
+                        <label for="reuseAssignmentId" class="form-label small fw-semibold">Previous Group Assignment</label>
+                        <select id="reuseAssignmentId" name="reuseAssignmentId" class="form-select">
+                            <option value="">-- Select previous assignment --</option>
+                            @foreach (var opt in Model.ReusableAssignments)
+                            {
+                                <option value="@opt.AssignmentId" selected="@(Model.ReuseAssignmentId == opt.AssignmentId)">
+                                    @opt.TemplateTitle (@opt.Status — @opt.GroupCount group(s))
+                                </option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Manual Groups Builder -->
+                <div class="js-mode-panel" data-mode="MANUAL">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small text-muted">Define group names and select enrolled students (each student can belong to at most one group).</span>
+                        <button type="button" id="addManualGroupBtn" class="btn btn-outline-primary btn-sm">+ Add Group</button>
+                    </div>
+                    <div id="manualGroupsContainer" class="d-flex flex-column gap-3"></div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+                <a asp-action="Assignments" asp-route-classId="@Model.ClassId" class="btn btn-outline-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">Save Assignment</button>
+            </div>
+        </form>
+    }
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            const tplSelect = document.getElementById('templateId');
+            const groupSection = document.getElementById('groupConfigSection');
+            const modeSelect = document.getElementById('groupMode');
+            const manualContainer = document.getElementById('manualGroupsContainer');
+            const addGroupBtn = document.getElementById('addManualGroupBtn');
+            if (!tplSelect || !groupSection || !modeSelect) return;
+
+            const students = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                Model.EnrolledStudents.Select(s => new { s.StudentId, s.FullName, s.Email })));
+
+            function syncTemplatePreview() {
+                const opt = tplSelect.options[tplSelect.selectedIndex];
+                if (!opt) return;
+                const type = opt.getAttribute('data-type') || '';
+                document.getElementById('tplTypeText').textContent = type;
+                document.getElementById('tplWeightText').textContent = opt.getAttribute('data-weight') || '';
+                document.getElementById('tplDescText').textContent = opt.getAttribute('data-desc') || '';
+                const isGroup = type.toUpperCase() === 'GROUP';
+                groupSection.style.display = isGroup ? '' : 'none';
+                modeSelect.disabled = !isGroup;
+                syncModePanels();
+            }
+
+            function syncModePanels() {
+                const isGroup = !modeSelect.disabled;
+                const mode = modeSelect.value;
+                document.querySelectorAll('.js-mode-panel').forEach(el => {
+                    const allowed = (el.getAttribute('data-mode') || '').split(' ');
+                    const visible = isGroup && allowed.includes(mode);
+                    el.style.display = visible ? '' : 'none';
+                    el.querySelectorAll('input, select').forEach(ctrl => {
+                        ctrl.disabled = !visible;
+                    });
+                });
+            }
+
+            function renderManualGroupRow(index) {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'p-3 border rounded bg-light js-manual-group-card';
+
+                const studentHtml = students.map(s =>
+                    `<div class="col-md-4">
+                        <label class="form-check-label small d-flex align-items-center gap-2">
+                            <input type="checkbox" class="form-check-input" name="manualGroups[${index}].StudentIds" value="${s.StudentId}" />
+                            <span>${s.FullName} <span class="text-muted">(${s.Email})</span></span>
+                        </label>
+                    </div>`
+                ).join('');
+
+                wrapper.innerHTML =
+                    `<div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                        <input type="text" maxlength="100" class="form-control form-control-sm" style="max-width: 280px;"
+                               name="manualGroups[${index}].GroupName" placeholder="Group ${index + 1}" />
+                        <button type="button" class="btn btn-outline-danger btn-sm js-remove-group">Remove</button>
+                    </div>
+                    <div class="row g-2">${studentHtml || '<div class="col-12 small text-muted">No enrolled students.</div>'}</div>`;
+
+                wrapper.querySelector('.js-remove-group').addEventListener('click', function () {
+                    wrapper.remove();
+                    reindexManualGroups();
+                });
+
+                manualContainer.appendChild(wrapper);
+            }
+
+            function reindexManualGroups() {
+                const cards = manualContainer.querySelectorAll('.js-manual-group-card');
+                cards.forEach((card, idx) => {
+                    const nameInput = card.querySelector('input[type="text"]');
+                    if (nameInput) nameInput.name = `manualGroups[${idx}].GroupName`;
+                    card.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                        cb.name = `manualGroups[${idx}].StudentIds`;
+                    });
+                });
+            }
+
+            if (addGroupBtn) {
+                addGroupBtn.addEventListener('click', function () {
+                    const idx = manualContainer.querySelectorAll('.js-manual-group-card').length;
+                    renderManualGroupRow(idx);
+                });
+                if (manualContainer && manualContainer.children.length === 0) {
+                    renderManualGroupRow(0);
+                }
+            }
+
+            tplSelect.addEventListener('change', syncTemplatePreview);
+            modeSelect.addEventListener('change', syncModePanels);
+            syncTemplatePreview();
+            syncModePanels();
+        })();
+    </script>
+}

@@ -1,0 +1,43 @@
+@model ASM_System.Web.Models.Admin.AdminClassListViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Class List";
+    var activeCount = Model.Items.Count(c => string.Equals(c.Status, "ACTIVE", StringComparison.OrdinalIgnoreCase));
+    var totalEnrolled = Model.Items.Sum(c => c.EnrolledCount);
+    var totalCapacity = Model.Items.Sum(c => c.MaxStudents);
+}
+
+<div class="ams-page-header">
+    <div>
+        <span class="ams-role-badge">System management</span>
+        <h1 class="ams-page-title">Class List</h1>
+        <p class="ams-page-subtitle">Manage class records, assigned courses, and lecturers.</p>
+    </div>
+    <a asp-controller="Admin" asp-action="AddClass" class="btn ams-btn-primary">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span>Add Class</span>
+    </a>
+</div>
+
+<div class="ams-kpi-strip">
+    <div class="ams-kpi-card">
+        <div class="ams-kpi-label">Total Classes</div>
+        <div class="ams-kpi-value">@Model.Pagination.TotalItems</div>
+    </div>
+    <div class="ams-kpi-card">
+        <div class="ams-kpi-label">Active (This Page)</div>
+        <div class="ams-kpi-value text-success">@activeCount</div>
+    </div>
+    <div class="ams-kpi-card">
+        <div class="ams-kpi-label">Enrolled / Capacity</div>
+        <div class="ams-kpi-value text-primary">@totalEnrolled <span class="fs-6 fw-normal text-muted">/ @totalCapacity</span></div>
+    </div>
+</div>
+
+<partial name="Partials/_AdminAlertBanner" model="(Model.SuccessMessage, Model.ErrorMessage, Model.InfoMessage)" />
+<partial name="Partials/_ClassImportCard" model="Model" />
+<partial name="Partials/_ClassFilterBar" model="Model" />
+<partial name="Partials/_ClassTable" model="Model" />

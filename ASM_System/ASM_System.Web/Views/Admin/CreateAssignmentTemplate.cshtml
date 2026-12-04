@@ -1,0 +1,105 @@
+@model ASM_System.Web.Models.Admin.AdminTemplateFormViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "New Assignment Template";
+}
+
+<div class="ams-page-header">
+    <div>
+        <span class="ams-role-badge">Administrator</span>
+        <h1 class="ams-page-title">New Assignment Template</h1>
+        <p class="ams-page-subtitle">Create a reusable assignment template for a subject.</p>
+    </div>
+    <a asp-controller="Admin" asp-action="AssignmentTemplates" class="btn btn-outline-secondary">
+        Back to template list
+    </a>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <div class="alert alert-danger mb-3" role="alert">
+        <div class="fw-semibold">@Model.ErrorMessage</div>
+        @if (Model.ValidationErrors.Count > 0)
+        {
+            <ul class="mb-0 mt-1 ps-3">
+                @foreach (var err in Model.ValidationErrors)
+                {
+                    <li>@err</li>
+                }
+            </ul>
+        }
+    </div>
+}
+
+<div class="ams-card" style="max-width: 780px;">
+    <form method="post" asp-controller="Admin" asp-action="CreateAssignmentTemplate" novalidate>
+        @Html.AntiForgeryToken()
+
+        <div class="mb-3">
+            <label for="subjectId" class="form-label fw-medium">Subject <span class="text-danger">*</span></label>
+            <select id="subjectId" name="SubjectId" class="form-select" required>
+                <option value="0" selected="@(Model.SubjectId <= 0)">-- Select Subject --</option>
+                @foreach (var subject in Model.Subjects)
+                {
+                    <option value="@subject.SettingId" selected="@(Model.SubjectId == subject.SettingId)">
+                        @subject.SettingValue
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label for="templateTitle" class="form-label fw-medium">Template Title <span class="text-danger">*</span></label>
+            <input id="templateTitle"
+                   name="Title"
+                   type="text"
+                   class="form-control"
+                   value="@Model.Title"
+                   maxlength="200"
+                   placeholder="e.g., Iteration 1 - SRS &amp; DB Design"
+                   required />
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label for="submissionType" class="form-label fw-medium">Submission Type <span class="text-danger">*</span></label>
+                <select id="submissionType" name="SubmissionType" class="form-select" required>
+                    @foreach (var subType in Model.SubmissionTypes)
+                    {
+                        <option value="@subType" selected="@(string.Equals(Model.SubmissionType, subType, StringComparison.OrdinalIgnoreCase))">
+                            @subType
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label for="weight" class="form-label fw-medium">Weight (%) <span class="text-danger">*</span></label>
+                <input id="weight"
+                       name="Weight"
+                       type="number"
+                       step="0.01"
+                       min="0.01"
+                       max="100"
+                       class="form-control"
+                       value="@(Model.Weight.HasValue ? Model.Weight.Value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) : "")"
+                       placeholder="e.g., 20.00"
+                       required />
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <label for="description" class="form-label fw-medium">Description / Requirement</label>
+            <textarea id="description"
+                      name="Description"
+                      class="form-control"
+                      rows="5"
+                      placeholder="Detailed instruction for this assignment...">@Model.Description</textarea>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+            <a asp-controller="Admin" asp-action="AssignmentTemplates" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn ams-btn-primary">Create Template</button>
+        </div>
+    </form>
+</div>
