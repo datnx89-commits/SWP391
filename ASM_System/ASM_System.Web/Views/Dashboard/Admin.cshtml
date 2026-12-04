@@ -11,4 +11,9 @@
     <div class="col-md-4"><div class="card card-body">Bài tập: <strong>@Model.Assignments</strong></div></div>
     <div class="col-md-4"><div class="card card-body">Nhóm: <strong>@Model.Groups</strong></div></div>
 </div>
-<a asp-area="" asp-controller="AdminUsers" asp-action="Index" class="btn btn-primary">Quản lý người dùng</a>
+<div class="d-flex flex-wrap gap-2">
+    <a asp-area="" asp-controller="AdminUsers" asp-action="Index" class="btn btn-primary">Quản lý người dùng</a>
+    <a asp-area="" asp-controller="Admin" asp-action="Classes" class="btn btn-outline-primary">Quản lý lớp học</a>
+    <a asp-area="" asp-controller="Admin" asp-action="AssignmentTemplates" class="btn btn-outline-primary">Assignment Templates</a>
+    <a asp-area="" asp-controller="Admin" asp-action="Settings" class="btn btn-outline-secondary">Cài đặt hệ thống</a>
+</div>
