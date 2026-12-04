@@ -33,6 +33,19 @@ public class ExceptionToApiResponseHandler(ILogger<ExceptionToApiResponseHandler
         else
         {
             logger.LogError(exception, "Unhandled exception on {Method} {Path}", httpContext.Request.Method, httpContext.Request.Path);
+
+            if (httpContext.Request.Path.StartsWithSegments("/api/v1/lecturer")
+                && !httpContext.Request.Path.StartsWithSegments("/api/v1/lecturer/submissions"))
+            {
+                var plainMessage = exception.InnerException?.Message ?? exception.Message;
+                httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
+                httpContext.Response.ContentType = "text/plain; charset=utf-8";
+                await httpContext.Response.WriteAsync(
+                    string.IsNullOrWhiteSpace(plainMessage) ? Messages.Get(Messages.SysError) : plainMessage,
+                    cancellationToken);
+                return true;
+            }
+
             statusCode = StatusCodes.Status500InternalServerError;
             code = Messages.SysError;
             message = Messages.Get(Messages.SysError);

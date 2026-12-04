@@ -21,9 +21,6 @@ public class ApiResponse<T>
             Data = data,
             Errors = []
         };
-            Errors = new List<string>()
-        };
-    }
 
     public static ApiResponse<T> Fail(
         int statusCode,
@@ -31,9 +28,6 @@ public class ApiResponse<T>
         string message,
         List<string>? errors = null) =>
         new()
-        List<string>? errors = null)
-    {
-        return new ApiResponse<T>
         {
             Success = false,
             StatusCode = statusCode,
@@ -41,7 +35,6 @@ public class ApiResponse<T>
             Message = message,
             Data = default,
             Errors = errors ?? []
-            Errors = errors ?? new List<string>()
         };
 
     public static ApiResponse<T> Fail(
