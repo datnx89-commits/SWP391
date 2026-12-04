@@ -2,7 +2,7 @@ using ASM_System.Application.Common;
 using ASM_System.Application.DTOs.Common;
 using Microsoft.AspNetCore.Diagnostics;
 
-namespace ASM_System.API.Infrastructure;
+namespace ASM_System.API.Handlers;
 
 public class ExceptionToApiResponseHandler(ILogger<ExceptionToApiResponseHandler> logger) : IExceptionHandler
 {
