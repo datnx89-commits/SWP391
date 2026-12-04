@@ -5,6 +5,7 @@
 
 # dotenv files
 .env
+ASM_System.Web/wwwroot/uploads/
 
 # User-specific files
 *.rsuser
