@@ -76,6 +76,13 @@ builder.Services.AddScoped<IPeerVoteService, PeerVoteService>();
 
 var app = builder.Build();
 
+await using (var scope = app.Services.CreateAsyncScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    if (db.Database.IsRelational())
+        await db.Database.MigrateAsync();
+}
+
 app.UseExceptionHandler(_ => { });
 
 if (app.Environment.IsDevelopment())

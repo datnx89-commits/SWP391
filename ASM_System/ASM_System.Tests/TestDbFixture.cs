@@ -31,7 +31,6 @@ public class TestDbFixture : IAsyncLifetime
     {
         // Uses local SQL Server test database (override via environment variable if needed).
         var setupSqlPath = FindFileUpwards("AMS_SQLServer_Setup_and_Seed (1).sql");
-        var migrationSqlPath = FindFileUpwards(Path.Combine("ASM_System.Infrastructure", "Migrations", "0002_VotesTargetAndComment.sql"));
 
         await using (var master = new SqlConnection(MasterConnectionString))
         {
@@ -49,8 +48,8 @@ public class TestDbFixture : IAsyncLifetime
             .Replace("AMS_Development", TestDbName, StringComparison.Ordinal);
         await RunBatchesAsync(MasterConnectionString, setupScript);
 
-        var migrationScript = await File.ReadAllTextAsync(migrationSqlPath);
-        await RunBatchesAsync(ConnectionString, migrationScript);
+        await using var db = CreateDbContext();
+        await db.Database.MigrateAsync();
     }
 
     public Task DisposeAsync() => Task.CompletedTask;
