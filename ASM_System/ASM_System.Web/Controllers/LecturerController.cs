@@ -3,10 +3,12 @@ using ASM_System.Application.DTOs.Lecturer.Classes;
 using ASM_System.Application.DTOs.Lecturer.Groups;
 using ASM_System.Application.DTOs.Lecturer.Students;
 using ASM_System.Web.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ASM_System.Web.Controllers;
 
+[Authorize(Roles = "ROLE_LECTURER")]
 public class LecturerController(ILecturerPageService lecturerPageService) : Controller
 {
     [HttpGet]

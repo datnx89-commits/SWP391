@@ -6,9 +6,7 @@ using ASM_System.Application.Interfaces.IServices;
 namespace ASM_System.API.Services;
 
 public class CurrentUserService(
-    IHttpContextAccessor httpContextAccessor,
-    IHostEnvironment hostEnvironment,
-    IConfiguration configuration) : ICurrentUserService
+    IHttpContextAccessor httpContextAccessor) : ICurrentUserService
 {
     private static readonly string[] UserIdClaimTypes =
     [
@@ -30,7 +28,7 @@ public class CurrentUserService(
     public long? GetCurrentUserId()
     {
         var user = httpContextAccessor.HttpContext?.User;
-        if (user?.Identity?.IsAuthenticated == true)
+        if (user?.Identity?.IsAuthenticated != true)
         {
             foreach (var claimType in UserIdClaimTypes)
             {
@@ -44,13 +42,16 @@ public class CurrentUserService(
             return null;
         }
 
-        // Local development fallback before JWT Authentication middleware is wired on merge.
-        if (hostEnvironment.IsDevelopment())
+        foreach (var claimType in UserIdClaimTypes)
         {
             var headerId = httpContextAccessor.HttpContext?.Request.Headers["X-Dev-User-Id"].FirstOrDefault();
             if (long.TryParse(headerId, out var fromHeader) && fromHeader > 0)
             {
                 return fromHeader;
+            var rawValue = user.FindFirst(claimType)?.Value;
+            if (long.TryParse(rawValue, out var parsedId) && parsedId > 0)
+            {
+                return parsedId;
             }
         }
 
@@ -126,6 +127,16 @@ public class CurrentUserService(
         }
 
         if (allowedRoles.Any(r => r.Contains("STUDENT", StringComparison.OrdinalIgnoreCase)))
+        if (!IsAuthenticated())
+        {
+            return UserAccessResult.Denied(
+                StatusCodes.Status401Unauthorized,
+                "MSG-AUTH-01",
+                "Unauthorized. Token is missing, invalid, or expired.");
+        }
+
+        var currentUserId = GetCurrentUserId();
+        if (!currentUserId.HasValue || currentUserId.Value <= 0)
         {
             var studentId = configuration.GetValue<long?>("DevAuth:StudentId");
             if (studentId > 0) return studentId;
@@ -138,5 +149,14 @@ public class CurrentUserService(
         }
 
         return null;
+        if (allowedRoles.Length > 0 && !allowedRoles.Any(IsInRole))
+        {
+            return UserAccessResult.Denied(
+                StatusCodes.Status403Forbidden,
+                "MSG-AUTH-02",
+                "Access denied. You do not have permission to access this resource.");
+        }
+
+        return UserAccessResult.Allowed(currentUserId.Value);
     }
 }
