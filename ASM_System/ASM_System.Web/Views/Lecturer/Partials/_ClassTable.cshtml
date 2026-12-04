@@ -1,0 +1,60 @@
+@model ASM_System.Web.Models.Lecturer.LecturerClassListViewModel
+
+<div class="table-responsive">
+    <table class="table align-middle mb-0">
+        <thead class="table-light">
+            <tr>
+                <th>CLASS</th>
+                <th>SUBJECT</th>
+                <th>TERM</th>
+                <th style="min-width: 140px;">STUDENTS</th>
+                <th>STATUS</th>
+                <th class="text-end">ACTIONS</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Items.Count == 0)
+            {
+                <tr>
+                    <td colspan="6" class="text-center py-4 text-muted">No classes found.</td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td class="fw-bold">@item.ClassCode</td>
+                        <td>@item.SubjectName</td>
+                        <td>@item.SemesterName</td>
+                        <td>
+                            <div class="small fw-semibold mb-1">@item.StudentCount/@item.MaxStudents</div>
+                            <div class="ams-progress">
+                                <div class="ams-progress-bar" style="width: @item.ProgressPercent%"></div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="ams-status-pill @item.StatusBadgeClass">@item.Status</span>
+                        </td>
+                        <td class="text-end">
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a class="btn btn-outline-primary"
+                                   asp-controller="Lecturer"
+                                   asp-action="ClassDetail"
+                                   asp-route-id="@item.ClassId">Detail</a>
+                                <a class="btn btn-outline-secondary"
+                                   asp-controller="Lecturer"
+                                   asp-action="Students"
+                                   asp-route-classId="@item.ClassId">Students</a>
+                                <a class="btn btn-outline-secondary"
+                                   asp-controller="Lecturer"
+                                   asp-action="Groups"
+                                   asp-route-classId="@item.ClassId">Groups</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,34 @@
+@model ASM_System.Web.Models.Lecturer.LecturerGroupListViewModel
+
+<div class="ams-card mb-4">
+    <form method="get" asp-action="Groups" class="row g-3 align-items-end">
+        <div class="col-md-5">
+            <label for="classId" class="form-label small fw-semibold">Class</label>
+            <select id="classId" name="classId" class="form-select">
+                <option value="">All Classes</option>
+                @foreach (var item in Model.Classes)
+                {
+                    <option value="@item.ClassId" selected="@(Model.Filter.ClassId == item.ClassId)">
+                        @item.ClassCode — @item.SubjectName
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-5">
+            <label for="keyword" class="form-label small fw-semibold">Search</label>
+            <input id="keyword"
+                   name="keyword"
+                   type="text"
+                   maxlength="100"
+                   class="form-control"
+                   value="@Model.Filter.Keyword"
+                   placeholder="Group name" />
+        </div>
+
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1">Filter</button>
+            <a asp-action="Groups" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+</div>

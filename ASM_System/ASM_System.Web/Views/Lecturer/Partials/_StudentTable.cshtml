@@ -1,0 +1,51 @@
+@model ASM_System.Web.Models.Lecturer.LecturerStudentListViewModel
+
+<div class="table-responsive">
+    <table class="table align-middle mb-0">
+        <thead class="table-light">
+            <tr>
+                <th>STUDENT</th>
+                <th>USERNAME</th>
+                <th>EMAIL</th>
+                <th>CLASS</th>
+                <th>STATUS</th>
+                <th>ENROLLED AT</th>
+                <th class="text-end">ACTIONS</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Items.Count == 0)
+            {
+                <tr>
+                    <td colspan="7" class="text-center py-4 text-muted">No student enrollments found.</td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td class="fw-semibold">@item.FullName</td>
+                        <td class="text-muted">@item.Username</td>
+                        <td>@item.Email</td>
+                        <td>
+                            <div class="fw-semibold">@item.ClassCode</div>
+                            <div class="small text-muted">@item.SubjectName</div>
+                        </td>
+                        <td>
+                            <span class="ams-status-pill @item.StatusBadgeClass">@item.EnrollmentStatus</span>
+                        </td>
+                        <td>@item.EnrolledAtText</td>
+                        <td class="text-end">
+                            <a class="btn btn-outline-primary btn-sm"
+                               asp-controller="Lecturer"
+                               asp-action="StudentDetail"
+                               asp-route-classId="@item.ClassId"
+                               asp-route-studentId="@item.StudentId">Detail</a>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

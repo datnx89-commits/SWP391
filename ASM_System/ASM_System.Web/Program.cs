@@ -8,7 +8,22 @@ using Microsoft.AspNetCore.RateLimiting;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
+builder.Services.AddHttpContextAccessor();
 
+// Database Context
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// Typed HttpClient calling ASM_System.API
+var apiBaseUrl = builder.Configuration["ApiSettings:BaseUrl"] ?? "http://localhost:5263/";
+builder.Services.AddHttpClient<ILecturerApiClient, LecturerApiClient>(client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
+// Presentation Services
+builder.Services.AddScoped<ILecturerPageService, LecturerPageService>();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddScoped<AccountCookieEvents>();
 builder.Services.AddScoped<IAccountSessionService, AccountSessionService>();

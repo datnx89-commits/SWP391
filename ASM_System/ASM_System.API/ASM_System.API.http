@@ -1,6 +1,86 @@
 @ASM_System.API_HostAddress = http://localhost:5263
 
-GET {{ASM_System.API_HostAddress}}/weatherforecast/
+### 1. Lecturer Dashboard (UC-05)
+GET {{ASM_System.API_HostAddress}}/api/v1/lecturer/dashboard
 Accept: application/json
 
-###
+### 2. Lecturer Dashboard filtered by semesterId
+GET {{ASM_System.API_HostAddress}}/api/v1/lecturer/dashboard?semesterId=6
+Accept: application/json
+
+### 3. Lecturer Class List (UC-14)
+GET {{ASM_System.API_HostAddress}}/api/v1/lecturer/classes?page=1&pageSize=10
+Accept: application/json
+
+### 4. Lecturer Class List with search and filters
+GET {{ASM_System.API_HostAddress}}/api/v1/lecturer/classes?keyword=SWP391&semesterId=6&status=ACTIVE&page=1&pageSize=10
+Accept: application/json
+
+### 5. Lecturer Class Detail (UC-15)
+GET {{ASM_System.API_HostAddress}}/api/v1/lecturer/classes/1
+Accept: application/json
+
+### 6. Active Semesters for filter dropdown
+GET {{ASM_System.API_HostAddress}}/api/v1/lecturer/classes/semesters
+Accept: application/json
+
+### 7. Lecturer Student List (UC-34)
+GET {{ASM_System.API_HostAddress}}/api/v1/lecturer/students?classId=1&page=1&pageSize=10
+Accept: application/json
+
+### 8. Available Students for Class (UC-33)
+GET {{ASM_System.API_HostAddress}}/api/v1/lecturer/classes/1/available-students
+Accept: application/json
+
+### 9. Add Students to Class (UC-33)
+POST {{ASM_System.API_HostAddress}}/api/v1/lecturer/classes/1/students
+Content-Type: application/json
+
+{
+  "studentIds": [17, 18],
+  "enrollmentStatus": "ENROLLED"
+}
+
+### 10. Student Enrollment Detail (UC-35)
+GET {{ASM_System.API_HostAddress}}/api/v1/lecturer/classes/1/students/4
+Accept: application/json
+
+### 11. Update Student Enrollment (UC-33 / UC-35)
+PUT {{ASM_System.API_HostAddress}}/api/v1/lecturer/classes/1/students/4
+Content-Type: application/json
+
+{
+  "targetClassId": 1,
+  "enrollmentStatus": "ENROLLED"
+}
+
+### 12. Lecturer Assignment List (UC-26)
+GET {{ASM_System.API_HostAddress}}/api/v1/lecturer/assignments?classId=1&page=1&pageSize=10
+Accept: application/json
+
+### 13. Assignment Setup Options (UC-28)
+GET {{ASM_System.API_HostAddress}}/api/v1/lecturer/classes/1/assignment-setup-options
+Accept: application/json
+
+### 14. Assignment Detail (UC-27)
+GET {{ASM_System.API_HostAddress}}/api/v1/lecturer/assignments/2
+Accept: application/json
+
+### 15. Lecturer Group List (UC-31)
+GET {{ASM_System.API_HostAddress}}/api/v1/lecturer/groups?classId=1&page=1&pageSize=10
+Accept: application/json
+
+### 16. Group Detail (UC-32)
+GET {{ASM_System.API_HostAddress}}/api/v1/lecturer/groups/1
+Accept: application/json
+
+### 17. Create Group in Class (UC-31)
+POST {{ASM_System.API_HostAddress}}/api/v1/lecturer/groups
+Content-Type: application/json
+
+{
+  "classId": 1,
+  "groupName": "Team B",
+  "assignmentId": 2,
+  "studentIds": [7, 8]
+}

@@ -1,0 +1,55 @@
+@model ASM_System.Web.Models.Lecturer.LecturerAssignmentListViewModel
+
+<div class="table-responsive">
+    <table class="table align-middle mb-0">
+        <thead class="table-light">
+            <tr>
+                <th>TEMPLATE</th>
+                <th>CLASS</th>
+                <th>TYPE</th>
+                <th>WEIGHT</th>
+                <th>GROUPS</th>
+                <th>OPEN / DUE</th>
+                <th>STATUS</th>
+                <th class="text-end">ACTIONS</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Items.Count == 0)
+            {
+                <tr>
+                    <td colspan="8" class="text-center py-4 text-muted">No assignments found.</td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td class="fw-semibold">@item.TemplateTitle</td>
+                        <td>
+                            <div class="fw-semibold">@item.ClassCode</div>
+                            <div class="small text-muted">@item.SubjectName</div>
+                        </td>
+                        <td>@item.SubmissionType</td>
+                        <td>@item.WeightText</td>
+                        <td>@item.GroupCount</td>
+                        <td class="small">
+                            <div>Open: @item.OpenAtText</div>
+                            <div class="text-muted">Due: @item.DueAtText</div>
+                        </td>
+                        <td>
+                            <span class="ams-status-pill @item.StatusBadgeClass">@item.Status</span>
+                        </td>
+                        <td class="text-end">
+                            <a class="btn btn-outline-primary btn-sm"
+                               asp-controller="Lecturer"
+                               asp-action="AssignmentDetail"
+                               asp-route-id="@item.AssignmentId">Detail</a>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

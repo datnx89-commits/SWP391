@@ -1,0 +1,45 @@
+@model ASM_System.Web.Models.Lecturer.LecturerClassListViewModel
+
+<div class="ams-card mb-4">
+    <form method="get" asp-action="Classes" class="row g-3 align-items-end">
+        <div class="col-md-5">
+            <label for="keyword" class="form-label small fw-semibold">Search</label>
+            <input id="keyword"
+                   name="keyword"
+                   type="text"
+                   maxlength="100"
+                   class="form-control"
+                   value="@Model.Filter.Keyword"
+                   placeholder="Class code or subject" />
+        </div>
+
+        <div class="col-md-3">
+            <label for="semesterId" class="form-label small fw-semibold">Term</label>
+            <select id="semesterId" name="semesterId" class="form-select">
+                <option value="">All Terms</option>
+                @foreach (var semester in Model.Semesters)
+                {
+                    <option value="@semester.SemesterId"
+                            selected="@(Model.Filter.SemesterId == semester.SemesterId)">
+                        @semester.SemesterName
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label for="status" class="form-label small fw-semibold">Status</label>
+            <select id="status" name="status" class="form-select">
+                <option value="">All</option>
+                <option value="ACTIVE" selected="@(string.Equals(Model.Filter.Status, "ACTIVE", StringComparison.OrdinalIgnoreCase))">ACTIVE</option>
+                <option value="COMPLETED" selected="@(string.Equals(Model.Filter.Status, "COMPLETED", StringComparison.OrdinalIgnoreCase))">COMPLETED</option>
+                <option value="CANCELLED" selected="@(string.Equals(Model.Filter.Status, "CANCELLED", StringComparison.OrdinalIgnoreCase))">CANCELLED</option>
+            </select>
+        </div>
+
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1">Filter</button>
+            <a asp-action="Classes" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+</div>

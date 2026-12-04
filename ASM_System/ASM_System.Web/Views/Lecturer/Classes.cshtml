@@ -1,0 +1,31 @@
+@model ASM_System.Web.Models.Lecturer.LecturerClassListViewModel
+@{
+    Layout = "_LecturerLayout";
+    ViewData["Title"] = "My Classes";
+}
+
+<!-- 1. Header -->
+<div class="mb-4">
+    <span class="ams-role-badge">Lecturer</span>
+    <h1 class="h3 fw-bold mb-1">My Classes</h1>
+    <p class="text-muted mb-0">Review teaching classes, enrollment load, and class assignments.</p>
+</div>
+
+<!-- 2. Alerts -->
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+}
+else if (!string.IsNullOrWhiteSpace(Model.InfoMessage))
+{
+    <div class="alert alert-info" role="alert">@Model.InfoMessage</div>
+}
+
+<!-- 3. Search & Filter Bar -->
+<partial name="Partials/_ClassFilterBar" model="Model" />
+
+<!-- 4. Class List Table & Pagination -->
+<div class="ams-card">
+    <partial name="Partials/_ClassTable" model="Model" />
+    <partial name="Partials/_ClassPagination" model="Model" />
+</div>

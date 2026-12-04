@@ -1,0 +1,53 @@
+@model ASM_System.Web.Models.Lecturer.LecturerDashboardViewModel
+@{
+    Layout = "_LecturerLayout";
+    ViewData["Title"] = "Lecturer Dashboard";
+}
+
+<!-- 1. Header & Semester Filter -->
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <span class="ams-role-badge">Lecturer</span>
+        <h1 class="h3 fw-bold mb-1">Lecturer Dashboard</h1>
+        <p class="text-muted mb-0">
+            Hello @Model.DisplayLecturerName. Review your teaching workload and class activity.
+        </p>
+    </div>
+
+    <form method="get" asp-action="Dashboard" class="d-flex align-items-center gap-2">
+        <label for="semesterId" class="form-label mb-0 small fw-semibold text-muted">Semester</label>
+        <select id="semesterId"
+                name="semesterId"
+                class="form-select form-select-sm"
+                style="min-width: 180px;"
+                onchange="this.form.submit()">
+            <option value="">All Semesters</option>
+            @foreach (var semester in Model.Semesters)
+            {
+                <option value="@semester.SemesterId"
+                        selected="@(Model.SelectedSemesterId == semester.SemesterId)">
+                    @semester.SemesterName
+                </option>
+            }
+        </select>
+    </form>
+</div>
+
+<!-- 2. Error Message -->
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+}
+
+<!-- 3. Summary Cards -->
+<partial name="Partials/_DashboardSummaryCards" model="Model" />
+
+<!-- 4. Current Classes & Teaching Load -->
+<div class="row g-4">
+    <div class="col-lg-8">
+        <partial name="Partials/_DashboardWorkload" model="Model" />
+    </div>
+    <div class="col-lg-4">
+        <partial name="Partials/_DashboardSidebarCards" model="Model" />
+    </div>
+</div>

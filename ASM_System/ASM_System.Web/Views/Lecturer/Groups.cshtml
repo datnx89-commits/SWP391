@@ -1,0 +1,43 @@
+@model ASM_System.Web.Models.Lecturer.LecturerGroupListViewModel
+@{
+    Layout = "_LecturerLayout";
+    ViewData["Title"] = "Groups";
+}
+
+<!-- 1. Header & Add Group -->
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <span class="ams-role-badge">Lecturer</span>
+        <h1 class="h3 fw-bold mb-1">Groups</h1>
+        <p class="text-muted mb-0">View reusable student groups, linked assignments, and group progress.</p>
+    </div>
+
+    <div>
+        <a asp-action="AddGroup"
+           asp-route-classId="@Model.Filter.ClassId"
+           class="btn btn-primary btn-sm">Add Group</a>
+    </div>
+</div>
+
+<!-- 2. Alerts -->
+@if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
+{
+    <div class="alert alert-success" role="alert">@Model.SuccessMessage</div>
+}
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+}
+else if (!string.IsNullOrWhiteSpace(Model.InfoMessage))
+{
+    <div class="alert alert-info" role="alert">@Model.InfoMessage</div>
+}
+
+<!-- 3. Filter -->
+<partial name="Partials/_GroupFilterBar" model="Model" />
+
+<!-- 4. Table & Pagination -->
+<div class="ams-card">
+    <partial name="Partials/_GroupTable" model="Model" />
+    <partial name="Partials/_GroupPagination" model="Model" />
+</div>
