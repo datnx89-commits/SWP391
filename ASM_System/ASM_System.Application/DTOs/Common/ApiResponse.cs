@@ -23,11 +23,6 @@ public class ApiResponse<T>
     }
 
     public static ApiResponse<T> Fail(int statusCode, string messageCode, string message, List<string>? errors = null)
-            Data = data
-        };
-    }
-
-    public static ApiResponse<T> Fail(int statusCode, string messageCode, string message)
     {
         return new ApiResponse<T>
         {
@@ -37,7 +32,6 @@ public class ApiResponse<T>
             Message = message,
             Data = default,
             Errors = errors ?? new List<string>()
-            Data = default
         };
     }
 }
